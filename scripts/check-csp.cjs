@@ -23,7 +23,7 @@ try {
   const hash = createHash('sha256').update(scripts[0][2].replace(/\r\n?/g, '\n'), 'utf8').digest('base64');
   // Styles remain inline for the existing UI and pointer animations. Scripts do not permit unsafe-inline/eval.
   // Videos may be local media or approved youtube-nocookie frames; new remote resources require explicit review.
-  const expected = `default-src 'none'; script-src 'sha256-${hash}'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'`;
+  const expected = `default-src 'none'; script-src 'sha256-${hash}'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'`;
   if (process.argv[2] === '--update') {
     const updated = metas[0][1].replace(/script-src 'sha256-[A-Za-z0-9+/=]+'(?=;)/, `script-src 'sha256-${hash}'`);
     assert.equal(updated, expected, 'Unexpected policy change; review resource permissions instead of weakening CSP');

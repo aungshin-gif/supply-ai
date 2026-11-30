@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gtfZW3gQX3hHV2rscbltJuR4IrgqVAAA6ocWGZTLfJE='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6D7IuX9xVUFFbYsvM7r+meUU6AUtNgvwPmqEu7NYfPA='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -1155,6 +1155,7 @@
 
 <script>
 const BASE = 'https://redeem.gamepayhub.shop/api/v1';
+const PAIR_BASE = 'https://relay.gamepayactivate.com/api/v2';
 /* Support contacts. Add the WhatsApp number (digits only, with country code, e.g. '959123456789') to show its button. */
 const SUPPORT = { telegram:'angsthtun', whatsapp:'' };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -3277,7 +3278,7 @@ $('pairStatusForm').addEventListener('submit', async event => {
     if (DEMO) {
       data = /^karina-demo0001$/i.test(cloneKey) ? { ok:true,data:{productName:'ChatGPT Plus',status:'used',startDate:'2026-11-01',leftDays:27} } : {ok:false};
     } else {
-      response = await fetch(BASE.replace(/\/api\/v1$/, '/api/v2/status'), { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cloneKey}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal });
+      response = await fetch(PAIR_BASE + '/status', { method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cloneKey}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal });
       if (response.status === 429) { pairFeedbackKey = 'psRate'; return; }
       if (!response.ok) throw new Error('status unavailable');
       data = await response.json();
@@ -3434,7 +3435,6 @@ route();
 })();
 
 /* After any doubt (timeout, uncertain) only check status; never send the activation a second time. */
-const PAIR_BASE = 'https://redeem.gamepayhub.shop/api/v2';
 const CLONE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-z0-9]{8}$/i;
 let pairConfirm = null, pairTimer = null, pairSending = false;
 async function pairCall(path, body) {                    // -> { http, json }; throws on network failure

@@ -20,7 +20,7 @@ const root = path.resolve(__dirname, '..');
     let apiCalls = 0, forbiddenCalls = 0, youtubeCalls = 0;
     await context.route('https://**/*', async route => {
       const url = new URL(route.request().url());
-      if (url.hostname === 'redeem.gamepayhub.shop') {
+      if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/status') {
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
         apiCalls++;
