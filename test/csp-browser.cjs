@@ -26,6 +26,14 @@ const root = path.resolve(__dirname, '..');
         apiCalls++;
         return route.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { productName: 'ChatGPT Plus', status: 'used', startDate: null, leftDays: null } }) });
       }
+      if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/check') {
+        const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+        const { cloneKey } = route.request().postDataJSON();
+        const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
+        return route.fulfill({ headers, json:{ ok:true, data:{ state:'ok', status:'ready', credentialKind:'chatgpt_session',
+          productName:category === 'go' ? 'ChatGPT Go' : 'ChatGPT Plus', category } } });
+      }
       if (url.hostname === 'www.youtube-nocookie.com') { youtubeCalls++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mock video</title>' }); }
       forbiddenCalls++; return route.abort();
     });
@@ -57,6 +65,32 @@ const root = path.resolve(__dirname, '..');
     await page.waitForFunction(() => document.querySelector('#pairPublicProduct').textContent === 'ChatGPT Plus');
     assert.equal(apiCalls, 1);
     console.log('PASS: Paste and allowed mock relay status lookup');
+    await page.setViewportSize({ width:320, height:844 });
+    await page.goto(origin + '/#redeem');
+    await page.locator('#wnChk').check();
+    await page.locator('#wnGo').click();
+    await page.locator('#redeemCategories').waitFor();
+    assert(!(await page.locator('#code').isVisible()));
+    assert.equal(await page.locator('[data-redeem-category]').count(), 5);
+    await page.locator('[data-redeem-category="plus-ph"]').click();
+    await page.locator('#code').fill('karina-PLUSUS01');
+    await page.locator('#btnCheck').click();
+    await page.locator('#redeemSwitchCategory').waitFor();
+    assert(!(await page.locator('#s2').isVisible()));
+    await page.locator('#redeemSwitchCategory').click();
+    assert.equal(await page.locator('#code').inputValue(), 'karina-PLUSUS01');
+    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT USA');
+    await page.locator('#btnCheck').click();
+    await page.locator('#s2').waitFor();
+    for (const category of ['go-eg', 'go-cl', 'plus-ph']) {
+      await page.reload();
+      await page.locator(`[data-redeem-category="${category}"]`).click();
+      await page.locator('#code').fill(category === 'plus-ph' ? 'karina-OLDKEY01' : 'karina-GOKEY001');
+      await page.locator('#btnCheck').click();
+      await page.locator('#s2').waitFor();
+    }
+    await page.goto(origin + '/#billing');
+    console.log('PASS: category gating, Plus mismatch recovery, both Go cards and older relay compatibility');
     await page.evaluate(() => {
       const normal = document.createElement('img'); normal.id = 'missing-normal-logo'; normal.src = '/logos/no-such-normal.png'; document.body.append(normal);
       const gemini = document.createElement('img'); gemini.dataset.logoFallback = 'gemini'; gemini.src = '/logos/no-such-gemini.png';
