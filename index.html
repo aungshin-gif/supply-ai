@@ -723,19 +723,29 @@
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
 /* Redemption category cards share the site's blue and white palette. */
-#redeem .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:8px 0 18px; }
+#redeem .redeem-category-group {
+  --plan-ink:#1e429f; --plan-edge:#bed3fa; --plan-bg:#eef5ff;
+  margin-top:12px; padding:12px; border:1px solid var(--plan-edge); border-radius:15px;
+  background:linear-gradient(160deg,var(--plan-bg),#fff 80%);
+}
+#redeem .redeem-category-group.go { --plan-ink:#005674; --plan-edge:#b5dce9; --plan-bg:#edf9fc; }
+#redeem .redeem-category-group.pro { --plan-ink:#4e359e; --plan-edge:#d4c8f5; --plan-bg:#f4efff; }
+#redeem .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 #redeem .redeem-category {
   display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
-  background:linear-gradient(145deg,#fff,#edf5ff); border:1px solid #d2e2f8; border-radius:13px;
-  color:#233e64; box-shadow:0 2px 0 #d4e5fa; text-align:start; text-shadow:none; letter-spacing:0;
+  background:#fff; border:1px solid var(--plan-edge); border-radius:11px;
+  color:#233e64; box-shadow:0 2px 0 var(--plan-bg); text-align:start; text-shadow:none; letter-spacing:0;
 }
-#redeem .redeem-category:hover { border-color:#87b5f1; background:#eaf4ff; }
+#redeem .redeem-category:hover { border-color:var(--plan-ink); background:var(--plan-bg); }
 #redeem .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
 .redeem-category-flag { flex:none; font-size:22px; }
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
 .redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#4e688a; font-weight:600; }
-#redeemCategories h3 { margin:12px 0 0; font-size:13px; color:#4e688a; }
-#redeem .redeem-category-pro { width:auto; min-height:44px; margin-top:2px; }
+#redeem .redeem-category-title {
+  margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
+  line-height:1.2; letter-spacing:.025em;
+}
+#redeem .redeem-category-pro { min-height:44px; }
 .redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:#254a81; }
 #redeem .redeem-selected-category button, #redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
 #redeem .redeem-category-switch { margin-top:8px; }
@@ -756,19 +766,19 @@
 .nav .links [data-nav="redeem"] { --nav-accent:#4445dc; }
 .nav .links a {
   position:relative; display:flex; align-items:center; justify-content:center; gap:7px;
-  padding:8px 10px; border:1px solid transparent; border-radius:12px;
+  min-height:50px; padding:8px 12px; border:1px solid transparent; border-radius:13px;
   font-family:ui-sans-serif,system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;
-  font-size:14px; font-weight:650; line-height:1.5; letter-spacing:0;
+  font-size:15px; font-weight:700; line-height:1.5; letter-spacing:0;
   text-decoration:none; white-space:nowrap;
   transition:background .18s, color .18s, border-color .18s;
 }
 .nav .nav-icon {
-  display:grid; place-items:center; width:25px; height:25px; flex:none; border-radius:8px;
+  display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:9px;
   color:var(--nav-accent); background:color-mix(in srgb, var(--nav-accent) 9%, white);
   transition:background .18s, box-shadow .18s;
 }
 .nav .nav-icon svg {
-  width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8;
+  width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8;
   stroke-linecap:round; stroke-linejoin:round;
 }
 .nav .links a:hover, .nav .links a.on {
@@ -787,9 +797,10 @@
 }
 .nav .links a:focus-visible { outline:2px solid var(--nav-accent); outline-offset:2px; }
 @media (min-width:601px) and (max-width:800px) {
-  .nav .nav-in .links a { gap:4px; padding-inline:5px; font-size:11px; }
-  .nav .nav-in .nav-icon { width:20px; height:20px; }
-  .nav .nav-in .nav-icon svg { width:16px; height:16px; }
+  .nav .nav-in .links a { flex:1 1 0; min-width:0; gap:3px; flex-direction:column; padding:5px 2px; font-size:11px; line-height:1.2; }
+  .nav .nav-in .nav-icon { width:26px; height:26px; }
+  .nav .nav-in .nav-icon svg { width:18px; height:18px; }
+  .nav .nav-in .nav-label { text-align:center; white-space:normal; overflow-wrap:anywhere; }
 }
 .pair-paste-row{display:flex;align-items:center;gap:10px}.pair-paste-row input{min-width:0;font-size:16px}.pair-paste-row button{flex:none;width:auto;margin:0;padding:12px 16px;font-size:13px;white-space:nowrap}
 #viewBilling{max-width:900px;margin-inline:auto}.billing-shell{padding:0 0 12px}.billing-page-header{display:flex;align-items:center;gap:14px;margin:24px 0}.billing-page-icon,.billing-small-icon,.billing-product-icon{display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#ffffffec,#e5eefbf0);border:1px solid #fff;border-radius:13px;box-shadow:inset 2px 2px 3px #fff,inset -3px -3px 5px #afc4e14d,1px 3px 0 #d5e1f1;color:#6486b2}.billing-page-icon{width:43px;height:43px}.billing-page-icon svg{width:23px;height:23px}.billing-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:650;color:#8195b1;margin:0 0 4px}.billing-page-header h1{font-size:31px;line-height:1.35;font-weight:700;letter-spacing:-.035em;margin:0;color:#233c5c}.billing-description{font-size:13px;line-height:1.9;color:#6b809d;margin:7px 0 0}
@@ -801,7 +812,7 @@
 .billing-summary .billing-panel-heading{margin-bottom:18px}.billing-product{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #dce7f6;border-radius:13px;background:#ffffff94;margin-bottom:18px}.billing-product-icon{width:35px;height:35px;border-radius:11px}.billing-product-icon svg{width:18px;height:18px}.billing-product>div{min-width:0}.billing-product p{font-size:9px;line-height:1.7;color:#8195b1;margin:0 0 3px}.billing-product h3{font-size:18px;font-weight:650;line-height:1.5;letter-spacing:-.02em;color:#304f79;margin:0;overflow-wrap:anywhere}
 .billing-fields{display:grid;gap:0;margin:0}.billing-fields>div{padding:14px 0;border-bottom:1px solid #dce6f3}.billing-fields>div:first-child{padding-top:0}.billing-fields dt{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.85;color:#788faa}.billing-fields dt>span:first-child{flex:none;line-height:1}.billing-fields dt svg{width:13px;height:13px;margin-top:3px}.billing-fields dd{font-size:18px;line-height:1.5;font-weight:650;color:#315a8d;margin:6px 0 0 21px;overflow-wrap:anywhere}#pairPublicState{font-size:13px;font-weight:550}#pairStatusResult[data-preview=true] .billing-fields dd,#pairStatusResult[data-preview=true] .billing-product h3{color:#a7b6cc}.billing-preview-hint{font-size:11px;line-height:1.9;color:#7991af;margin:16px 0 0}.billing-zone{font-size:10px;line-height:1.9;color:#8b9db6;margin:14px 0 0}.billing-summary[aria-busy=true] .billing-fields{opacity:.55}
 [hidden]{display:none!important}
-@media(max-width:1050px){.nav .nav-in{flex-wrap:wrap;gap:7px 12px;padding-top:9px;padding-bottom:6px}.nav .brand{order:0}.nav .lang{order:1;margin-left:auto}.nav .links{order:2;width:100%;justify-content:center;margin:0}.nav .links a{padding:7px 11px;font-size:13px}.nav .nav-icon{width:23px;height:23px}}
+@media(max-width:1170px){.nav .nav-in{flex-wrap:wrap;gap:7px 12px;padding-top:9px;padding-bottom:6px}.nav .brand{order:0}.nav .lang{order:1;margin-left:auto}.nav .links{order:2;width:100%;justify-content:center;margin:0}.nav .links a{padding:7px 9px;font-size:13px}.nav .nav-icon{width:28px;height:28px}}
 @media(max-width:700px){.billing-layout{grid-template-columns:minmax(0,1fr);gap:17px}.billing-page-header{margin:23px 0}.billing-lookup,.billing-summary{padding:21px}.billing-page-header h1{font-size:28px}.billing-description{font-size:12px}}
 @media(max-width:600px){.nav .links{display:none}.billing-page-icon{width:38px;height:38px;border-radius:12px}.billing-page-icon svg{width:20px;height:20px}.billing-page-header{gap:11px}.billing-eyebrow{font-size:8px}.billing-panel-heading h2{font-size:15px}.billing-preview-badge{font-size:8px}.billing-lookup,.billing-summary{padding:20px}.billing-product{padding:12px}.billing-description{font-size:11px}}
 @media(max-width:360px){.nav .nav-in{padding-left:10px;padding-right:10px}.nav .brand{font-size:15px}.nav .brand img{width:33px;height:33px}.nav .lang-btn{padding:8px 11px;font-size:12px}.nav .nav-label{font-size:8px}.nav .links a{gap:3px}.billing-lookup,.billing-summary{padding:17px}.billing-preview-badge{padding:3px 5px}.billing-panel-heading{gap:8px}}
@@ -1141,28 +1152,35 @@
     <div id="s1">
       <section id="redeemCategories" aria-labelledby="redeemCategoryTitle">
         <h2 id="redeemCategoryTitle" data-i="redeemCategoryTitle"></h2>
-        <h3>Plus</h3>
-        <div class="redeem-category-grid">
-          <button type="button" class="redeem-category" data-redeem-category="plus-ph">
-            <span class="redeem-category-flag" aria-hidden="true">🇵🇭</span>
-            <span><strong class="redeem-category-name">Chat GPT Plus</strong><span class="redeem-category-country" data-i="redeemPhilippines"></span></span>
-          </button>
-          <button type="button" class="redeem-category" data-redeem-category="plus-us">
-            <span class="redeem-category-flag" aria-hidden="true">🇺🇸</span><strong class="redeem-category-name">Chat GPT USA</strong>
-          </button>
-        </div>
-        <h3>Go</h3>
-        <div class="redeem-category-grid">
-          <button type="button" class="redeem-category" data-redeem-category="go-eg">
-            <span class="redeem-category-flag" aria-hidden="true">🇪🇬</span>
-            <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemEgypt"></span></span>
-          </button>
-          <button type="button" class="redeem-category" data-redeem-category="go-cl">
-            <span class="redeem-category-flag" aria-hidden="true">🇨🇱</span>
-            <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemChile"></span></span>
-          </button>
-        </div>
-        <button type="button" class="redeem-category redeem-category-pro" data-redeem-category="pro"><strong class="redeem-category-name">Chat GPT Pro</strong></button>
+        <section class="redeem-category-group" aria-labelledby="redeemPlusTitle">
+          <h3 class="redeem-category-title" id="redeemPlusTitle">PLUS</h3>
+          <div class="redeem-category-grid">
+            <button type="button" class="redeem-category" data-redeem-category="plus-ph">
+              <span class="redeem-category-flag" aria-hidden="true">🇵🇭</span>
+              <span><strong class="redeem-category-name">Chat GPT Plus</strong><span class="redeem-category-country" data-i="redeemPhilippines"></span></span>
+            </button>
+            <button type="button" class="redeem-category" data-redeem-category="plus-us">
+              <span class="redeem-category-flag" aria-hidden="true">🇺🇸</span><strong class="redeem-category-name">Chat GPT USA</strong>
+            </button>
+          </div>
+        </section>
+        <section class="redeem-category-group go" aria-labelledby="redeemGoTitle">
+          <h3 class="redeem-category-title" id="redeemGoTitle">GO</h3>
+          <div class="redeem-category-grid">
+            <button type="button" class="redeem-category" data-redeem-category="go-eg">
+              <span class="redeem-category-flag" aria-hidden="true">🇪🇬</span>
+              <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemEgypt"></span></span>
+            </button>
+            <button type="button" class="redeem-category" data-redeem-category="go-cl">
+              <span class="redeem-category-flag" aria-hidden="true">🇨🇱</span>
+              <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemChile"></span></span>
+            </button>
+          </div>
+        </section>
+        <section class="redeem-category-group pro" aria-labelledby="redeemProTitle">
+          <h3 class="redeem-category-title" id="redeemProTitle">PRO</h3>
+          <button type="button" class="redeem-category redeem-category-pro" data-redeem-category="pro"><strong class="redeem-category-name">Chat GPT Pro</strong></button>
+        </section>
       </section>
       <div id="redeemKeyEntry" hidden>
         <div id="redeemSelectedCategory" class="redeem-selected-category" hidden>
