@@ -158,10 +158,27 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(await readRedeemColors(), initialColors);
     await page.locator('#redeemChangeCategory').click();
     await page.locator('#redeemCategories').waitFor();
+    await page.mouse.move(0, 0);
     const greenSurfaces = await categorySurfaces('#redeemCategories .redeem-category-group');
-    assert(greenSurfaces.every(surface => surface.join('|') === 'rgb(231, 245, 236)|none|rgb(244, 251, 247)|none|none|none'));
+    for (const surface of greenSurfaces) {
+      assert.deepEqual(surface.slice(0, 5), ['rgba(0, 0, 0, 0)', 'none', 'rgb(227, 243, 233)', 'none', 'none']);
+    }
     assert(!(await page.locator('#code').isVisible()));
-    assert.equal(await page.locator('[data-redeem-category]').count(), 5);
+    const redeemRows = page.locator('#redeemCategories [data-redeem-category]');
+    assert.equal(await redeemRows.count(), 5);
+    for (const width of [320, 768]) {
+      await page.setViewportSize({ width, height:844 });
+      assert(await redeemRows.evaluateAll(rows => {
+        const boxes = rows.map(row => row.getBoundingClientRect());
+        return boxes.every((box, i) => box.height >= 44 && (i === 0 || box.top >= boxes[i - 1].bottom));
+      }));
+      assert(await redeemRows.evaluateAll(rows => rows.every(row => getComputedStyle(row).borderRadius === '999px')));
+      assert((await page.locator('#redeemCategories').boundingBox()).height <= 320);
+    }
+    await page.setViewportSize({ width:320, height:844 });
+    const proRow = page.locator('#redeemCategories [data-redeem-category="pro"]');
+    assert.equal(await proRow.locator('.redeem-category-country').textContent(), 'Philippines');
+    assert.equal(await proRow.locator('.redeem-category-flag').textContent(), '🇵🇭');
     await page.locator('[data-redeem-category="plus-ph"]').click();
     await page.locator('#code').fill('karina-PLUSUS01');
     await page.locator('#btnCheck').click();
@@ -183,7 +200,7 @@ const root = path.resolve(__dirname, '..');
     await productToggle.click();
     await page.locator('[data-home-product="pro-500-cl"]').click();
     await page.locator('#redeemCategoryLabel').waitFor();
-    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Pro');
+    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Pro · Philippines');
     assert(await page.locator('#code').isVisible());
     await page.goto(origin + '/#howto');
     const tutorialIcon = page.locator('#viewGuide [data-vid="chatgpt"] .gplay');
