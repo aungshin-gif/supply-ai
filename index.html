@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1PcVTE6JHA7FqqZ/7mWj3e2s5JW3XWI/ZHIOil7AgTU='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0NoQ6Yh9aPggotjqv6NzGLDZ39Ji6tVvFKerrc+KXNQ='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -296,11 +296,6 @@
   @media (max-width:520px) { .lp { font-size:11.5px; padding:9px 2px 8px; } .lp img { width:26px; height:26px; } .logorow { gap:6px; } }
   .lp .ltr { width:30px; height:30px; border-radius:8px; background:#fff; display:grid; place-items:center; font:900 17px/1 system-ui; color:#5b6df0; font-style:normal; }
   @media (max-width:520px) { .lp .ltr { width:26px; height:26px; } }
-  .lp[data-p=gemini] { --btn-top:#ffffff; --btn-bot:#e9efff; --btn-edge:#6d7de0; --btn-ink:#2b3a8a; text-shadow:none; }
-  #redeem[data-theme=gemini] { --white:#fff; --ink:#1f2a52; --mute:#5f6b96; --line:#d8def8; --ice:#f3f5ff; --sky:#e6ebff; --blue:#5b6df0; --blue-2:#8b5cf6; --bar-bg:linear-gradient(90deg,#4f7cf7,#8b5cf6 60%,#c26bd6); --bar-ink:#fff; }
-  #redeem[data-theme=gemini] button { --btn-top:#7a9bff; --btn-bot:#7c4fe0; --btn-edge:#3f2a98; --btn-ink:#fff; }
-  #redeem[data-theme=gemini] button.ghost { --btn-top:#fff; --btn-bot:#e9edff; --btn-edge:#bcc6f3; --btn-ink:#3b4bb3; }
-  #redeem[data-theme=gemini] .steps i.on { background:linear-gradient(90deg,#4f7cf7,#8b5cf6); }
   .cta-sec { text-decoration:none; margin-left:10px; padding:8px 22px 8px 8px !important; gap:10px !important; color:#2b2f8a !important; border:1.5px solid rgba(255,255,255,.9) !important;
              background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(233,222,255,.6)) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
              box-shadow:0 5px 0 #b9a8f0, 0 14px 22px rgba(99,102,241,.28), inset 0 1px 0 #fff !important; }
@@ -470,69 +465,34 @@
   .back { display:inline-flex; align-items:center; gap:6px; margin-top:22px; padding:8px 14px; border-radius:999px; text-decoration:none;
           background:var(--white); border:1px solid var(--line); color:var(--blue); font-weight:700; font-size:14px; box-shadow:var(--shadow); }
   #viewRedeem > .card:first-of-type { margin-top:14px; }
-  /* four equal 3D tabs, one per service; each wears its own brand colours */
+  /* Service tabs */
   .logorow { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:16px 0 6px; }
   .lp { margin:0 0 5px; padding:10px 4px 9px; border-radius:16px; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:13px; font-weight:800; }
   .lp img { width:30px; height:30px; object-fit:contain; border-radius:8px; background:#fff; padding:2px; }
   .lp span { line-height:1.1; }
   .lp::after { top:2px; height:40%; }
-  .lp[data-p=chatgpt] { --btn-top:#ffffff; --btn-bot:#ececec; --btn-edge:#0d0d0d; --btn-ink:#0d0d0d; text-shadow:none; }
-  .lp[data-p=claude]  { --btn-top:#f8e9d6; --btn-bot:#e9c8a3; --btn-edge:#b4673f; --btn-ink:#4a2f1f; text-shadow:none; }
-  .lp[data-p=grok]    { --btn-top:#3d3d42; --btn-bot:#0b0b0c; --btn-edge:#000;    --btn-ink:#ffffff; }
-  .lp[data-p=x]       { --btn-top:#ffffff; --btn-bot:#e8edef; --btn-edge:#000;    --btn-ink:#0f1419; text-shadow:none; border:2px solid #0f1419; }
-  .lp[data-p=x] span  { text-transform:uppercase; letter-spacing:1px; }
   .lp.on { transform:translateY(-3px); outline:3px solid #2563eb; outline-offset:2px; }
   .lp.on:active { transform:translateY(2px); }
   .lp:not(.on) { opacity:.92; }
 
-  /* ---------- Brand themes for the redeem card (switched when the key's product is known) ---------- */
-  .brandbar { display:none; align-items:center; gap:12px; margin:-20px -20px 18px; padding:14px 20px; border-radius:21px 21px 0 0;
-              background:var(--bar-bg,var(--sky)); color:var(--bar-ink,var(--ink)); border-bottom:1px solid var(--line); }
+  /* Redeem uses the same controls and logo position for every service. */
+  #viewRedeem .lp {
+    --btn-top:#fff; --btn-bot:#eaf3ff; --btn-edge:#c1d5f5; --btn-ink:#19355b;
+    border:1px solid #c9dcf7; text-shadow:none; opacity:1; transform:none; transition:none;
+  }
+  #viewRedeem .lp.on {
+    --btn-top:#f6fbff; --btn-bot:#dcecff; --btn-edge:#9cbefa; --btn-ink:#174aaf;
+    border-color:#86aef5; outline:2px solid #2563eb; outline-offset:1px;
+  }
+  #viewRedeem .lp:focus-visible { outline:2px solid #174aaf; outline-offset:3px; }
+  .brandbar {
+    display:flex; align-items:center; gap:12px; margin:-20px -20px 18px; padding:14px 20px;
+    border-radius:21px 21px 0 0; background:#f6faff; color:var(--ink); border-bottom:1px solid var(--line);
+  }
   .brandbar .mark { width:42px; height:42px; background:#fff; flex:none; }
-  .brandbar b { font-size:18px; line-height:1.2; }
-  .brandbar small { margin-left:auto; font-size:12px; opacity:.75; text-align:right; }
-  #redeem[data-theme] .brandbar { display:flex; }
-  #redeem[data-theme] { color:var(--ink); transition:background .3s, border-color .3s; }
-
-  /* ChatGPT: clean white */
-  #redeem[data-theme=chatgpt] { --white:#fff; --ink:#0d0d0d; --mute:#6b6b6b; --line:#e5e5e5; --ice:#f7f7f8; --sky:#efefef; --blue:#10a37f; --blue-2:#10a37f;
-    --bar-bg:#fff; --bar-ink:#0d0d0d; background:#fff; }
-  #redeem[data-theme=chatgpt] button { --btn-top:#4a4a4a; --btn-bot:#0d0d0d; --btn-edge:#000; --btn-ink:#fff; }
-  #redeem[data-theme=chatgpt] button.ghost { --btn-top:#fff; --btn-bot:#ececec; --btn-edge:#cfcfcf; --btn-ink:#0d0d0d; }
-  #redeem[data-theme=chatgpt] .steps i.on { background:#10a37f; }
-
-  /* Claude: warm tone */
-  #redeem[data-theme=claude] { --white:#fbf6ee; --ink:#3b2a1e; --mute:#8a6f5a; --line:#ecdcc6; --ice:#f4eadb; --sky:#f1dfc9; --blue:#c4623f; --blue-2:#d97757;
-    --bar-bg:#f4e6d2; --bar-ink:#3b2a1e; background:#fbf6ee; }
-  #redeem[data-theme=claude] button { --btn-top:#ec9b79; --btn-bot:#cf6a45; --btn-edge:#92421f; --btn-ink:#fff; }
-  #redeem[data-theme=claude] button.ghost { --btn-top:#f8ecdc; --btn-bot:#ecd6bb; --btn-edge:#d2b58f; --btn-ink:#9a4a28; }
-  #redeem[data-theme=claude] .steps i.on { background:linear-gradient(90deg,#e8926f,#c4623f); }
-  #redeem[data-theme=claude] h2, #redeem[data-theme=claude] .brandbar b { font-family:Georgia,"Times New Roman",serif; }
-
-  /* Grok: black + white */
-  #redeem[data-theme=grok] { --white:#0b0b0c; --ink:#f5f5f5; --mute:#9d9da3; --line:#2b2b2f; --ice:#161618; --sky:#232327; --blue:#fff; --blue-2:#fff;
-    --bar-bg:#000; --bar-ink:#fff; background:radial-gradient(120% 70% at 50% 0%,#3a3d46 0%,rgba(58,61,70,0) 60%),linear-gradient(180deg,#25282f,#111317); border-color:#4a4d57; }
-  #redeem[data-theme=grok] input, #redeem[data-theme=grok] textarea { background:#f4f5f7; color:#0b0b0c; border-color:#fff; }
-  #redeem[data-theme=grok] input::placeholder, #redeem[data-theme=grok] textarea::placeholder { color:#8b8f98; }
-  #redeem[data-theme=grok] button { --btn-top:#ffffff; --btn-bot:#d6d6da; --btn-edge:#6f6f76; --btn-ink:#000; text-shadow:none; }
-  #redeem[data-theme=grok] button.ghost { --btn-top:#3a3a3f; --btn-bot:#232327; --btn-edge:#000; --btn-ink:#fff; }
-  #redeem[data-theme=grok] .steps i.on { background:#fff; }
-  #redeem[data-theme=grok] input:focus, #redeem[data-theme=grok] textarea:focus { background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.2); border-color:#fff; }
-  #redeem[data-theme=grok] .msg.info { color:#e6e6ea; }
-  #redeem[data-theme=grok] code { color:#fff; }
-
-  /* X: black + white, newspaper masthead */
-  #redeem[data-theme=x] { --white:#fff; --ink:#0f1419; --mute:#536471; --line:#cfd9de; --ice:#f7f9f9; --sky:#eff3f4; --blue:#000; --blue-2:#000;
-    --bar-bg:#0f1419; --bar-ink:#fff; border:2px solid #0f1419; border-radius:14px; background:#fff; }
-  #redeem[data-theme=x] .brandbar { margin:-22px -22px 18px; border-radius:11px 11px 0 0; border-bottom:4px double #fff; }
-  #redeem[data-theme=x] .brandbar b { text-transform:uppercase; letter-spacing:1.5px; font-weight:900; }
-  #redeem[data-theme=x] .brandbar small { text-transform:uppercase; letter-spacing:1px; font-weight:700; }
-  #redeem[data-theme=x] .brandbar small::before { content:"\25CF  "; color:#f4212e; }
-  #redeem[data-theme=x] button { --btn-top:#3a3f44; --btn-bot:#0f1419; --btn-edge:#000; --btn-ink:#fff; border-radius:999px; }
-  #redeem[data-theme=x] button.ghost { --btn-top:#fff; --btn-bot:#e7ecee; --btn-edge:#b8c4ca; --btn-ink:#0f1419; }
-  #redeem[data-theme=x] .steps i { border-radius:0; height:5px; }
-  #redeem[data-theme=x] .steps i.on { background:#0f1419; }
-  #redeem[data-theme=x] label { text-transform:uppercase; letter-spacing:.8px; font-size:13px; }
+  .brandbar .mark > span { display:grid; place-items:center; }
+  .brandbar b { flex:none; font-size:18px; line-height:1.2; }
+  .brandbar small { min-width:0; margin-left:auto; font-size:12px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   /* ---------- How it works / what you need ---------- */
   .how { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:14px; }
@@ -1147,7 +1107,16 @@
     </div>
   <!-- Redeem card -->
   <section class="card" id="redeem">
-    <div class="brandbar" id="brandbar"><span class="mark" id="brandMark"></span><b id="brandName"></b><small id="brandSub"></small></div>
+    <div class="brandbar" id="brandbar">
+      <span class="mark" id="brandMark" aria-hidden="true">
+        <span data-brand-logo="chatgpt">C<img src="logos/chatgpt.png" alt=""></span>
+        <span data-brand-logo="claude" hidden>C<img src="logos/claude.png" alt=""></span>
+        <span data-brand-logo="grok" hidden>G<img src="logos/grok.png" alt=""></span>
+        <span data-brand-logo="gemini" hidden>G<img src="logos/gemini.png" alt=""></span>
+        <span data-brand-logo="x" hidden>X<img src="logos/x.jpg" alt=""></span>
+      </span>
+      <b id="brandName">ChatGPT</b><small id="brandSub"></small>
+    </div>
     <div class="steps"><i class="on"></i><i></i><i></i></div>
 
     <!-- Step 1 -->
@@ -2886,7 +2855,7 @@ function renderGiftDurations() {
 })();
 
 const PRODUCTS = { chatgpt:{ type:'area' }, claude:{ type:'input' }, grok:{ type:'area' }, x:{ type:'input' } };
-let state = { code:'', platform:'', productName:'', provider:'c1', session:null };
+let state = { code:'', platform:'chatgpt', productName:'', provider:'c1', session:null };
 let pollTimer = null;
 const REDEEM_CATEGORIES = new Map([
   ['plus-ph', { match:'plus-ph', title:'Chat GPT Plus', country:'redeemPhilippines' }],
@@ -2922,6 +2891,10 @@ function clearRedeemCategoryFeedback() {
 
 function selectRedeemCategory(category) {
   if ($('btnCheck').disabled) return;
+  if (state.platform !== 'chatgpt') {
+    state = { code:'', platform:'chatgpt', productName:'', provider:'c1', session:null };
+    fillProduct();
+  }
   redeemCategory = category;
   clearRedeemCategoryFeedback();
   syncRedeemCategory();
@@ -2951,8 +2924,6 @@ $('homeProductCategories').addEventListener('click', event => {
   const running = !$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden');
   if (!running && !pairSending && !$('btnCheck').disabled) {
     if ($('s1').classList.contains('hidden')) backToStep1();
-    state.platform = 'chatgpt';
-    fillProduct();
     selectRedeemCategory(button.dataset.homeRedeemCategory);
   }
   location.hash = '#redeem';
@@ -2997,18 +2968,19 @@ async function api(path, opts) {
 }
 
 const BRAND = {
-  chatgpt:{ name:'ChatGPT',     letter:'C', logo:'logos/chatgpt.png' },
-  claude: { name:'Claude',      letter:'A', logo:'logos/claude.png'  },
-  grok:   { name:'Grok',        letter:'G', logo:'logos/grok.png'    },
-  gemini: { name:'Gemini',      letter:'G', logo:'logos/gemini.png'  },
-  x:      { name:'X (Twitter)', letter:'X', logo:'logos/x.jpg'       }
+  chatgpt:{ name:'ChatGPT' }, claude:{ name:'Claude' }, grok:{ name:'Grok' },
+  gemini:{ name:'Gemini' }, x:{ name:'X (Twitter)' }
 };
+const redeemServiceTabs = [...document.querySelectorAll('#viewRedeem .lp')];
+const redeemBrandLogos = [...document.querySelectorAll('#brandMark [data-brand-logo]')];
 function applyBrand() {
   const b = BRAND[state.platform];
-  document.querySelectorAll('#viewRedeem .lp').forEach(el => el.classList.toggle('on', el.dataset.p === state.platform));
-  if (!b) { delete $('redeem').dataset.theme; return; }
-  $('redeem').dataset.theme = state.platform;
-  $('brandMark').innerHTML = b.letter + '<img src="' + b.logo + '" alt="">';
+  for (const button of redeemServiceTabs) {
+    const selected = button.dataset.p === state.platform;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+  for (const logo of redeemBrandLogos) logo.hidden = logo.dataset.brandLogo !== state.platform;
   $('brandName').textContent = b.name;
   let sub = state.productName && state.productName !== b.name ? state.productName : '';
   if (state.platform === 'x') {                      // newspaper-style dateline
@@ -3862,7 +3834,7 @@ function pairTrack(code, uncertain) {
   pollTimer = setTimeout(tick, 3000);
 }
 
-/* The four service tabs: pick one to preview its look. Checking a key always sets the real product. */
+/* Switch service without rebuilding the logo row or changing the form's theme. */
 function syncLock() { $('viewRedeem').classList.toggle('proc', !$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden')); }
 function backToStep1() {                                   // leave step 2/3 and start fresh for another product
   if (pairSending) return;
@@ -3877,16 +3849,17 @@ function backToStep1() {                                   // leave step 2/3 and
   syncRedeemCategory();
   setStep(1); syncLock();
 }
-document.querySelectorAll('#viewRedeem .lp').forEach(btn => btn.addEventListener('click', () => {
+redeemServiceTabs.forEach(btn => btn.addEventListener('click', () => {
   if (pairSending || $('btnCheck').disabled) return;
   if (!$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden')) return;   // activation running: do not interrupt
   const p = btn.dataset.p, wasStep1 = !$('s1').classList.contains('hidden');
+  if (wasStep1 && state.platform === p) return;
   if (!wasStep1) backToStep1();
-  state = { code:'', platform: (wasStep1 && state.platform === p && !state.code) ? '' : p, productName:'', provider:'c1', session:null };
+  state = { code:'', platform:p, productName:'', provider:'c1', session:null };
   redeemCategory = '';
   clearRedeemCategoryFeedback();
   syncRedeemCategory();
-  if (state.platform) fillProduct(); else applyBrand();
+  fillProduct();
   if (state.platform === 'gemini') showK($('m1'), 'info', 'geminiSoon');
 }));
 
