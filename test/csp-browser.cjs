@@ -80,7 +80,10 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await page.locator('#products').evaluate(panel => getComputedStyle(panel).backgroundColor), 'rgb(241, 247, 255)');
     assert(blueSurfaces.every(surface => surface.join('|') === 'rgb(234, 243, 255)|none|rgb(247, 251, 255)|none|none|none'));
     assert.deepEqual(await page.locator('#products [data-duration-months]').allTextContents(), Array(5).fill('1 Month'));
-    assert.deepEqual(await page.locator('#products .home-category-price').allTextContents(), Array(5).fill(''));
+    const expectedPrices = new Map([['plus-ph', '$16.60 each'], ['plus-us', '$18.50 each'], ['go-eg', '$4.60 each'], ['go-cl', '$4.80 each'], ['pro', '']]);
+    for (const [category, price] of expectedPrices) {
+      assert.equal(await page.locator(`[data-home-redeem-category="${category}"] .home-category-price`).textContent(), price);
+    }
     await page.locator('[data-home-redeem-category="go-cl"]').click();
     await page.locator('#wnChk').check();
     await page.locator('#wnGo').click();

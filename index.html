@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ml7LQD40T7SXJhlBBQc3itiUFiMe0urKOLbi/BqA+Sw='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-21Jd74z5/6PIjkKxLPJIEGFYM0NLKnyy4p9bQKN4SkI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -2750,8 +2750,14 @@ for (const [locale, strings] of Object.entries(CHECKER_TEXT)) Object.assign(T[lo
 
 const HOME_PRODUCTS_LABELS = { en:'Products', my:'ထုတ်ကုန်များ', th:'สินค้า', de:'Produkte', fr:'Produits', ja:'製品', ko:'제품' };
 for (const [locale, label] of Object.entries(HOME_PRODUCTS_LABELS)) T[locale].homeProductsTitle = label;
-const HOME_PRICE_LABELS = { en:'Price', my:'ဈေးနှုန်း', th:'ราคา', de:'Preis', fr:'Prix', ja:'価格', ko:'가격' };
-for (const [locale, label] of Object.entries(HOME_PRICE_LABELS)) T[locale].homeProductPrice = label;
+const HOME_PRICE_TEXT = {
+  en:['Price', '{price} each'], my:['ဈေးနှုန်း', 'တစ်ခု {price}'], th:['ราคา', '{price} ต่อชิ้น'],
+  de:['Preis', '{price} pro Stück'], fr:['Prix', '{price} l’unité'],
+  ja:['価格', '1件 {price}'], ko:['가격', '개당 {price}']
+};
+for (const [locale, [homeProductPrice, homeProductPerKey]] of Object.entries(HOME_PRICE_TEXT)) {
+  Object.assign(T[locale], { homeProductPrice, homeProductPerKey });
+}
 
 const REDEEM_CATEGORY_TEXT = {
   en: ['Choose a ChatGPT category', 'Change category', 'Switch to the matching category', 'Your key belongs to ', 'Choose the Claude tab to use this key.', 'Philippines', 'Egypt', 'Chile'],
@@ -2941,10 +2947,10 @@ const PRODUCTS = { chatgpt:{ type:'area' }, claude:{ type:'input' }, grok:{ type
 let state = { code:'', platform:'chatgpt', productName:'', provider:'c1', session:null };
 let pollTimer = null;
 const REDEEM_CATEGORIES = new Map([
-  ['plus-ph', { match:'plus-ph', title:'Chat GPT Plus', country:'redeemPhilippines' }],
-  ['plus-us', { match:'plus-us', title:'Chat GPT USA' }],
-  ['go-eg', { match:'go', title:'Chat GPT GO', country:'redeemEgypt' }],
-  ['go-cl', { match:'go', title:'Chat GPT GO', country:'redeemChile' }],
+  ['plus-ph', { match:'plus-ph', title:'Chat GPT Plus', country:'redeemPhilippines', priceUsd:'16.60' }],
+  ['plus-us', { match:'plus-us', title:'Chat GPT USA', priceUsd:'18.50' }],
+  ['go-eg', { match:'go', title:'Chat GPT GO', country:'redeemEgypt', priceUsd:'4.60' }],
+  ['go-cl', { match:'go', title:'Chat GPT GO', country:'redeemChile', priceUsd:'4.80' }],
   ['pro', { match:'pro', title:'Chat GPT Pro' }]
 ]);
 let redeemCategory = '';
@@ -3002,6 +3008,8 @@ for (const group of $('redeemCategories').querySelectorAll('.redeem-category-gro
     label.className = 'home-category-label';
     label.append(...button.children);
     button.append(label, $('homeProductMeta').content.cloneNode(true));
+    const { priceUsd } = REDEEM_CATEGORIES.get(button.dataset.homeRedeemCategory);
+    if (priceUsd) button.querySelector('.home-category-price').dataset.homePrice = '$' + priceUsd;
   }
   $('homeProductCategories').append(copy);
 }
@@ -3576,6 +3584,9 @@ function applyLang() {
   renderLegal();
   renderPairStatus();
   renderDurations();
+  document.querySelectorAll('[data-home-price]').forEach(el => {
+    el.textContent = t('homeProductPerKey').replace('{price}', el.dataset.homePrice);
+  });
 }
 
 (function initLang() {
