@@ -75,6 +75,26 @@ const root = path.resolve(__dirname, '..');
     await page.locator('#wnGo').click();
     await page.locator('#redeemCategoryLabel').waitFor();
     assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT GO · Chile');
+    const readRedeemColors = () => page.locator('#redeem').evaluate(form => [
+      getComputedStyle(form).backgroundImage,
+      getComputedStyle(form.querySelector('#btnCheck')).backgroundImage,
+      getComputedStyle(form.querySelector('.steps .on')).backgroundColor
+    ]);
+    const initialColors = await readRedeemColors();
+    await page.evaluate(() => {
+      window.redeemLogoNodes = [...document.querySelectorAll('#brandMark [data-brand-logo], #viewRedeem .logorow .lp img')];
+    });
+    for (const service of ['x', 'grok', 'claude', 'chatgpt']) {
+      const tab = page.locator(`#viewRedeem .lp[data-p="${service}"]`);
+      await tab.click();
+      assert.equal(await tab.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#brandMark [data-brand-logo]:visible').count(), 1);
+      assert.equal(await page.locator('#brandMark [data-brand-logo]:visible').getAttribute('data-brand-logo'), service);
+      assert.deepEqual(await readRedeemColors(), initialColors);
+      assert(await page.evaluate(() => window.redeemLogoNodes.every(node => node.isConnected)));
+    }
+    await page.locator('[data-redeem-category="go-eg"]').click();
+    assert.deepEqual(await readRedeemColors(), initialColors);
     await page.locator('#redeemChangeCategory').click();
     await page.locator('#redeemCategories').waitFor();
     assert(!(await page.locator('#code').isVisible()));
