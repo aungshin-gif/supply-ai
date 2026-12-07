@@ -75,8 +75,12 @@ const root = path.resolve(__dirname, '..');
     await productToggle.click();
     await productCards.waitFor();
     assert((await page.locator('#products').boundingBox()).height >= closedHeight * 2);
+    assert(await page.locator('#products .redeem-category').evaluateAll(cards => cards.every(card => {
+      const bounds = card.getBoundingClientRect();
+      return bounds.height >= 44 && bounds.height <= 90 && card.scrollWidth <= card.clientWidth + 1;
+    })));
     assert.deepEqual(await page.locator('#products .redeem-category-title').allTextContents(), ['PLUS', 'GO', 'PRO']);
-    assert.equal(await page.locator('#products [data-home-redeem-category]').count(), 5);
+    assert.equal(await page.locator('#products [data-home-redeem-category]').count(), 7);
     const categorySurfaces = selector => page.locator(selector).evaluateAll(groups => groups.map(group => {
       const card = group.querySelector('.redeem-category');
       return [getComputedStyle(group).backgroundColor, getComputedStyle(group).backgroundImage,
@@ -86,11 +90,16 @@ const root = path.resolve(__dirname, '..');
     const blueSurfaces = await categorySurfaces('#products .redeem-category-group');
     assert.equal(await page.locator('#products').evaluate(panel => getComputedStyle(panel).backgroundColor), 'rgb(241, 247, 255)');
     assert(blueSurfaces.every(surface => surface.join('|') === 'rgb(234, 243, 255)|none|rgb(247, 251, 255)|none|none|none'));
-    assert.deepEqual(await page.locator('#products [data-duration-months]').allTextContents(), Array(5).fill('1 Month'));
-    const expectedPrices = new Map([['plus-ph', '$16.60 each'], ['plus-us', '$18.50 each'], ['go-eg', '$4.60 each'], ['go-cl', '$4.80 each'], ['pro', '']]);
-    for (const [category, price] of expectedPrices) {
-      assert.equal(await page.locator(`[data-home-redeem-category="${category}"] .home-category-price`).textContent(), price);
+    assert.deepEqual(await page.locator('#products [data-duration-months]').allTextContents(), Array(7).fill('1 Month'));
+    const expectedPrices = new Map([
+      ['plus-ph', '$16.60 each'], ['plus-us', '$18.50 each'], ['go-eg', '$4.60 each'], ['go-cl', '$4.80 each'],
+      ['pro-100-cl', '$90.00 each'], ['pro-200-ph', '$150.00 each'], ['pro-500-cl', '$430.00 each']
+    ]);
+    for (const [product, price] of expectedPrices) {
+      assert.equal(await page.locator(`[data-home-product="${product}"] .home-category-price`).textContent(), price);
     }
+    assert.deepEqual(await page.locator('#products [data-home-redeem-category="pro"] .redeem-category-name').allTextContents(),
+      ['Chat GPT Pro 100 · CL', 'Chat GPT Pro 200 · PH', 'Chat GPT Pro 500 · CL']);
     const usaCard = page.locator('[data-home-redeem-category="plus-us"]');
     assert.equal(await usaCard.locator('.redeem-category-name').textContent(), 'Chat GPT Plus');
     assert.equal(await usaCard.locator('.redeem-category-country').textContent(), 'USA');
@@ -162,6 +171,12 @@ const root = path.resolve(__dirname, '..');
       await page.locator('#btnCheck').click();
       await page.locator('#s2').waitFor();
     }
+    await page.goto(origin + '/#products');
+    await productToggle.click();
+    await page.locator('[data-home-product="pro-500-cl"]').click();
+    await page.locator('#redeemCategoryLabel').waitFor();
+    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Pro');
+    assert(await page.locator('#code').isVisible());
     await page.goto(origin + '/#howto');
     const tutorialIcon = page.locator('#viewGuide [data-vid="chatgpt"] .gplay');
     await tutorialIcon.waitFor();
