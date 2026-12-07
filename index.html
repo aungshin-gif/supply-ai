@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZLblE+iqXLYVZIpBtiGk6fmnVngTwE6BHOu+piEDbPI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ml7LQD40T7SXJhlBBQc3itiUFiMe0urKOLbi/BqA+Sw='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -709,28 +709,26 @@
   .lg-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); }
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
-/* Matte milk tones for product choices on Home and Redeem. */
+/* Matte soft-blue surfaces for product choices on Home and Redeem. */
 :is(#redeem,#products) .redeem-category-group {
-  --plan-ink:#624535; --plan-edge:#e1d4c4; --plan-bg:#f7eee2; --plan-card:#fffaf2;
+  --plan-ink:#284a77; --plan-edge:#cbdcf1; --plan-bg:#eaf3ff; --plan-card:#f7fbff;
   margin-top:12px; padding:12px; border:1px solid var(--plan-edge); border-radius:15px;
   background:var(--plan-bg);
 }
-:is(#redeem,#products) .redeem-category-group.go { --plan-bg:#f8f1e6; }
-:is(#redeem,#products) .redeem-category-group.pro { --plan-bg:#f3e9df; }
 :is(#redeem,#products) .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 :is(#redeem,#products) .redeem-category {
   display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
   background:var(--plan-card); border:1px solid var(--plan-edge); border-radius:11px;
-  color:#3e2d22; box-shadow:none; text-align:start; text-shadow:none; letter-spacing:0;
+  color:#203c63; box-shadow:none; text-align:start; text-shadow:none; letter-spacing:0;
   transform:none; transition:background-color .18s,border-color .18s;
 }
 :is(#redeem,#products) .redeem-category::after { content:none; }
-:is(#redeem,#products) .redeem-category:hover { border-color:#ad9077; background:#fbf3e8; box-shadow:none; transform:none; }
-:is(#redeem,#products) .redeem-category:active { background:#f4e8d9; box-shadow:none; transform:none; }
+:is(#redeem,#products) .redeem-category:hover { border-color:#92b4df; background:#edf6ff; box-shadow:none; transform:none; }
+:is(#redeem,#products) .redeem-category:active { background:#e1edfb; box-shadow:none; transform:none; }
 :is(#redeem,#products) .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
 .redeem-category-flag { flex:none; font-size:22px; }
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
-.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#6e5848; font-weight:600; }
+.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#526d90; font-weight:600; }
 :is(#redeem,#products) .redeem-category-title {
   margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
   line-height:1.2; letter-spacing:.025em;
@@ -744,14 +742,22 @@
   .redeem-category-flag { font-size:19px; }
 }
 
-#products { background:#fffcf7; border-color:#e9decf; box-shadow:none; }
+#products { background:#f1f7ff; border-color:#cbdcf1; box-shadow:none; }
 #products .home-product-title {
   display:flex; align-items:center; gap:9px; margin:0 0 12px;
-  color:#3e2d22; font-size:19px; font-weight:800;
+  color:#203c63; font-size:19px; font-weight:800;
 }
 #products .home-product-title img { width:28px; height:28px; object-fit:contain; }
 #products .home-product-categories { display:grid; gap:12px; }
 #products .redeem-category-group { min-width:0; margin:0; }
+#products .redeem-category { flex-direction:column; align-items:stretch; justify-content:space-between; gap:8px; }
+.home-category-label { display:flex; align-items:center; gap:8px; }
+.home-category-meta {
+  display:grid; gap:4px; padding-top:7px; border-top:1px solid var(--plan-edge);
+  color:#526d90; font-size:11px; line-height:1.35; font-weight:600;
+}
+.home-category-meta > span { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 5px; }
+.home-category-meta strong { color:#203c63; }
 @media (min-width:900px) {
   #products .home-product-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #products .redeem-category-grid { grid-template-columns:1fr; }
@@ -952,6 +958,12 @@
     <section aria-labelledby="homeChatgptTitle">
       <h3 class="home-product-title" id="homeChatgptTitle"><img src="logos/chatgpt.png" alt="">ChatGPT</h3>
       <div class="home-product-categories" id="homeProductCategories"></div>
+      <template id="homeProductMeta">
+        <span class="home-category-meta">
+          <span><span data-i="giftDurationLabel"></span><strong data-duration-months="1"></strong></span>
+          <span><span data-i="homeProductPrice"></span><strong class="home-category-price"></strong></span>
+        </span>
+      </template>
     </section>
   </section>
 
@@ -1166,7 +1178,7 @@
             </button>
           </div>
         </section>
-        <section class="redeem-category-group go" aria-labelledby="redeemGoTitle">
+        <section class="redeem-category-group" aria-labelledby="redeemGoTitle">
           <h3 class="redeem-category-title" id="redeemGoTitle">GO</h3>
           <div class="redeem-category-grid">
             <button type="button" class="redeem-category" data-redeem-category="go-eg">
@@ -1179,7 +1191,7 @@
             </button>
           </div>
         </section>
-        <section class="redeem-category-group pro" aria-labelledby="redeemProTitle">
+        <section class="redeem-category-group" aria-labelledby="redeemProTitle">
           <h3 class="redeem-category-title" id="redeemProTitle">PRO</h3>
           <button type="button" class="redeem-category redeem-category-pro" data-redeem-category="pro"><strong class="redeem-category-name">Chat GPT Pro</strong></button>
         </section>
@@ -2700,6 +2712,8 @@ for (const [locale, strings] of Object.entries(CHECKER_TEXT)) Object.assign(T[lo
 
 const HOME_PRODUCTS_LABELS = { en:'Products', my:'ထုတ်ကုန်များ', th:'สินค้า', de:'Produkte', fr:'Produits', ja:'製品', ko:'제품' };
 for (const [locale, label] of Object.entries(HOME_PRODUCTS_LABELS)) T[locale].homeProductsTitle = label;
+const HOME_PRICE_LABELS = { en:'Price', my:'ဈေးနှုန်း', th:'ราคา', de:'Preis', fr:'Prix', ja:'価格', ko:'가격' };
+for (const [locale, label] of Object.entries(HOME_PRICE_LABELS)) T[locale].homeProductPrice = label;
 
 const REDEEM_CATEGORY_TEXT = {
   en: ['Choose a ChatGPT category', 'Change category', 'Switch to the matching category', 'Your key belongs to ', 'Choose the Claude tab to use this key.', 'Philippines', 'Egypt', 'Chile'],
@@ -2793,9 +2807,9 @@ function buildStrip() {
 const PRICES = [
   { id:'chatgpt', name:'ChatGPT Plus', tag:'Gift Card', price:92500, cur:'Ks', durationMonths:1 }
 ];
-function renderGiftDurations() {
-  document.querySelectorAll('[data-gift-duration]').forEach(el => {
-    const months = Number(el.dataset.giftDuration);
+function renderDurations() {
+  document.querySelectorAll('[data-duration-months]').forEach(el => {
+    const months = Number(el.dataset.durationMonths);
     el.textContent = Number.isInteger(months) && months >= 1 && months <= 12
       ? t(months === 1 ? 'giftMonth' : 'giftMonths').replace('{n}', String(months)) : t('psUnknown');
   });
@@ -2827,7 +2841,7 @@ function renderGiftDurations() {
     '<article class="ptag t-' + p.id + '" tabindex="0" aria-labelledby="gift-name-' + p.id + '"><span class="card-energy" aria-hidden="true"></span><div class="gf">' +
     '<div class="top"><div class="tl">' + p.name[0] + '<img src="logos/' + p.id + '.png" alt=""></div>' +
     '<span class="gift-label">' + gift + '<span data-i="giftCardLabel"></span></span></div>' +
-    '<div class="gc-body"><div class="gc-product-copy"><h3 id="gift-name-' + p.id + '">' + p.name + '</h3><p class="gc-duration"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l2.5 1.5"/></svg><span data-i="giftDurationLabel"></span><strong data-gift-duration="' + p.durationMonths + '"></strong></p><p class="num" aria-hidden="true"><span>••••</span><span>••••</span><span>••••</span></p></div><div class="gc-graphic">' + artwork(p.id) + '</div></div>' +
+    '<div class="gc-body"><div class="gc-product-copy"><h3 id="gift-name-' + p.id + '">' + p.name + '</h3><p class="gc-duration"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l2.5 1.5"/></svg><span data-i="giftDurationLabel"></span><strong data-duration-months="' + p.durationMonths + '"></strong></p><p class="num" aria-hidden="true"><span>••••</span><span>••••</span><span>••••</span></p></div><div class="gc-graphic">' + artwork(p.id) + '</div></div>' +
     '<div class="bot"><div><div class="amt"><strong>' + Number(p.price).toLocaleString('en-US') + '</strong><em>' + p.cur + '</em></div>' +
     '<p class="card-issuer">GAMEPAY HUB</p></div><span class="gc-chip" aria-hidden="true">' + chip + '</span></div>' +
     '</div></article>').join('');
@@ -2946,6 +2960,10 @@ for (const group of $('redeemCategories').querySelectorAll('.redeem-category-gro
   for (const button of copy.querySelectorAll('[data-redeem-category]')) {
     button.dataset.homeRedeemCategory = button.dataset.redeemCategory;
     delete button.dataset.redeemCategory;
+    const label = document.createElement('span');
+    label.className = 'home-category-label';
+    label.append(...button.children);
+    button.append(label, $('homeProductMeta').content.cloneNode(true));
   }
   $('homeProductCategories').append(copy);
 }
@@ -3519,7 +3537,7 @@ function applyLang() {
   $('langMenu').querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.l === lang));
   renderLegal();
   renderPairStatus();
-  renderGiftDurations();
+  renderDurations();
 }
 
 (function initLang() {
