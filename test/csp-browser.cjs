@@ -93,6 +93,9 @@ const root = path.resolve(__dirname, '..');
       getComputedStyle(form.querySelector('.steps .on')).backgroundColor
     ]);
     const initialColors = await readRedeemColors();
+    assert.equal(initialColors[0], 'rgb(244, 251, 247)');
+    assert(initialColors[2].includes('rgb(33, 107, 81)'));
+    assert.equal(initialColors[3], 'rgb(36, 116, 90)');
     await page.evaluate(() => {
       window.redeemLogoNodes = [...document.querySelectorAll('#brandMark [data-brand-logo], #viewRedeem .logorow .lp img')];
     });
@@ -109,6 +112,8 @@ const root = path.resolve(__dirname, '..');
       } else if (service === 'grok') {
         assert(colors[1].includes('rgb(17, 19, 23)'));
         assert(colors[2].includes('rgb(214, 214, 218)'));
+      } else if (service === 'x') {
+        assert(colors[2].includes('rgb(37, 99, 235)'));
       } else {
         assert.deepEqual(colors, initialColors);
       }
@@ -118,7 +123,8 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(await readRedeemColors(), initialColors);
     await page.locator('#redeemChangeCategory').click();
     await page.locator('#redeemCategories').waitFor();
-    assert.deepEqual(await categorySurfaces('#redeemCategories .redeem-category-group'), blueSurfaces);
+    const greenSurfaces = await categorySurfaces('#redeemCategories .redeem-category-group');
+    assert(greenSurfaces.every(surface => surface.join('|') === 'rgb(231, 245, 236)|none|rgb(244, 251, 247)|none|none|none'));
     assert(!(await page.locator('#code').isVisible()));
     assert.equal(await page.locator('[data-redeem-category]').count(), 5);
     await page.locator('[data-redeem-category="plus-ph"]').click();
@@ -138,6 +144,10 @@ const root = path.resolve(__dirname, '..');
       await page.locator('#btnCheck').click();
       await page.locator('#s2').waitFor();
     }
+    await page.goto(origin + '/#howto');
+    const tutorialIcon = page.locator('#viewGuide [data-vid="chatgpt"] .gplay');
+    await tutorialIcon.waitFor();
+    assert.equal(await tutorialIcon.evaluate(icon => getComputedStyle(icon).backgroundColor), 'rgb(231, 245, 236)');
     await page.goto(origin + '/#billing');
     console.log('PASS: category gating, Plus mismatch recovery, both Go cards and older relay compatibility');
     await page.evaluate(() => {

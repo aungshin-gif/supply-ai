@@ -12,6 +12,8 @@
     --blue:#2563eb; --blue-2:#3b82f6; --sky:#e0f2fe; --ice:#eff6ff; --white:#ffffff;
     --ink:#0f2547; --mute:#5b7194; --line:#dbe7fb;
     --ok:#15803d; --bad:#dc2626;
+    --mint-surface:#f4fbf7; --mint-tint:#e7f5ec; --mint-edge:#c5e3d2;
+    --mint-ink:#234c3d; --mint-accent:#24745a; --mint-action:#216b51;
     --shadow:0 10px 30px rgba(37,99,235,.10), 0 2px 6px rgba(37,99,235,.06);
   }
   * { box-sizing:border-box; }
@@ -427,6 +429,11 @@
   .gvid.live iframe, .gvid.live video { position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:contain; background:#000; }
   .gplay { width:60px; height:60px; border-radius:50%; display:grid; place-items:center; color:var(--gon); background:var(--gacc); box-shadow:0 5px 0 rgba(0,0,0,.28), 0 12px 20px rgba(15,37,71,.2), inset 0 1px 0 rgba(255,255,255,.5); }
   .gplay svg { width:28px; height:28px; margin-left:3px; }
+  #viewGuide [data-vid="chatgpt"] .gplay {
+    color:var(--mint-action); background:var(--mint-tint);
+    border:1px solid var(--mint-edge); box-shadow:none;
+  }
+  #viewGuide .gd[data-theme=chatgpt] .gd-l { background:var(--mint-tint); box-shadow:0 2px 0 var(--mint-edge); }
   .gvid b { font-size:16px; } .gsoft, .gsoon { font-style:normal; font-size:12.5px; font-weight:800; padding:3px 12px; border-radius:999px; background:var(--gsoft); border:1px solid var(--gline); color:var(--gmute); }
   /* steps: timeline */
   .gsteps { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
@@ -493,6 +500,12 @@
     border-color:#37373b;
   }
   #viewRedeem .lp:focus-visible { outline:2px solid #174aaf; outline-offset:3px; }
+  #viewRedeem .lp[data-p="chatgpt"] {
+    --btn-top:var(--mint-surface); --btn-bot:var(--mint-tint); --btn-edge:var(--mint-edge); --btn-ink:var(--mint-ink);
+    border-color:var(--mint-edge);
+  }
+  #viewRedeem .lp[data-p="chatgpt"].on,
+  #viewRedeem .lp[data-p="chatgpt"]:focus-visible { outline-color:var(--mint-accent); }
   .brandbar {
     display:flex; align-items:center; gap:12px; margin:-20px -20px 18px; padding:14px 20px;
     border-radius:21px 21px 0 0; background:var(--bar-bg,#f6faff); color:var(--bar-ink,var(--ink)); border-bottom:1px solid var(--line);
@@ -501,6 +514,24 @@
   .brandbar .mark > span { display:grid; place-items:center; }
   .brandbar b { flex:none; font-size:18px; line-height:1.2; }
   .brandbar small { min-width:0; margin-left:auto; font-size:12px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  #redeem[data-theme=chatgpt] {
+    --white:var(--mint-surface); --ink:var(--mint-ink); --mute:#4b6e60; --line:var(--mint-edge);
+    --ice:#edf8f1; --sky:var(--mint-tint); --blue:var(--mint-action); --blue-2:var(--mint-accent);
+    --bar-bg:var(--mint-tint); --shadow:0 8px 24px #285d4010;
+  }
+  #redeem[data-theme=chatgpt] button:not(.redeem-category) {
+    --btn-top:var(--mint-action); --btn-bot:var(--mint-action); --btn-edge:#195740; --btn-ink:#fff;
+    text-shadow:none; box-shadow:0 3px 0 var(--btn-edge);
+  }
+  #redeem[data-theme=chatgpt] button.ghost {
+    --btn-top:var(--mint-surface); --btn-bot:var(--mint-tint); --btn-edge:var(--mint-edge); --btn-ink:var(--mint-ink);
+  }
+  #redeem[data-theme=chatgpt] button:not(.redeem-category)::after { content:none; }
+  #redeem[data-theme=chatgpt] .steps i.on { background:var(--mint-accent); }
+  #redeem[data-theme=chatgpt] :is(input,textarea):focus {
+    box-shadow:0 0 0 4px #60a88430; background:#fff;
+  }
 
   /* Claude: warm tone */
   #redeem[data-theme=claude] { --white:#fbf6ee; --ink:#3b2a1e; --mute:#8a6f5a; --line:#ecdcc6; --ice:#f4eadb; --sky:#f1dfc9; --blue:#c4623f; --blue-2:#d97757;
@@ -709,32 +740,39 @@
   .lg-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); }
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
-/* Matte soft-blue surfaces for product choices on Home and Redeem. */
+/* Shared matte category cards with a page-specific palette. */
 :is(#redeem,#products) .redeem-category-group {
   --plan-ink:#284a77; --plan-edge:#cbdcf1; --plan-bg:#eaf3ff; --plan-card:#f7fbff;
+  --plan-text:#203c63; --plan-muted:#526d90; --plan-hover:#edf6ff; --plan-pressed:#e1edfb;
+  --plan-hover-edge:#92b4df;
   margin-top:12px; padding:12px; border:1px solid var(--plan-edge); border-radius:15px;
   background:var(--plan-bg);
+}
+#redeem[data-theme=chatgpt] .redeem-category-group {
+  --plan-ink:var(--mint-ink); --plan-edge:var(--mint-edge); --plan-bg:var(--mint-tint);
+  --plan-card:var(--mint-surface); --plan-text:var(--mint-ink); --plan-muted:#4b6e60;
+  --plan-hover:#edf8f1; --plan-pressed:#daefe3; --plan-hover-edge:#7cb99c;
 }
 :is(#redeem,#products) .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 :is(#redeem,#products) .redeem-category {
   display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
   background:var(--plan-card); border:1px solid var(--plan-edge); border-radius:11px;
-  color:#203c63; box-shadow:none; text-align:start; text-shadow:none; letter-spacing:0;
+  color:var(--plan-text); box-shadow:none; text-align:start; text-shadow:none; letter-spacing:0;
   transform:none; transition:background-color .18s,border-color .18s;
 }
 :is(#redeem,#products) .redeem-category::after { content:none; }
-:is(#redeem,#products) .redeem-category:hover { border-color:#92b4df; background:#edf6ff; box-shadow:none; transform:none; }
-:is(#redeem,#products) .redeem-category:active { background:#e1edfb; box-shadow:none; transform:none; }
-:is(#redeem,#products) .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
+:is(#redeem,#products) .redeem-category:hover { border-color:var(--plan-hover-edge); background:var(--plan-hover); box-shadow:none; transform:none; }
+:is(#redeem,#products) .redeem-category:active { background:var(--plan-pressed); box-shadow:none; transform:none; }
+:is(#redeem,#products) .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
 .redeem-category-flag { flex:none; font-size:22px; }
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
-.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#526d90; font-weight:600; }
+.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:var(--plan-muted); font-weight:600; }
 :is(#redeem,#products) .redeem-category-title {
   margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
   line-height:1.2; letter-spacing:.025em;
 }
 :is(#redeem,#products) .redeem-category-pro { min-height:44px; }
-.redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:#254a81; }
+.redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:var(--blue); }
 #redeem .redeem-selected-category button, #redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
 #redeem .redeem-category-switch { margin-top:8px; }
 @media (max-width:360px) {
