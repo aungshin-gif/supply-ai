@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0NoQ6Yh9aPggotjqv6NzGLDZ39Ji6tVvFKerrc+KXNQ='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZLblE+iqXLYVZIpBtiGk6fmnVngTwE6BHOu+piEDbPI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -475,7 +475,7 @@
   .lp.on:active { transform:translateY(2px); }
   .lp:not(.on) { opacity:.92; }
 
-  /* Redeem uses the same controls and logo position for every service. */
+  /* Brand colors share the same Redeem layout and logo position. */
   #viewRedeem .lp {
     --btn-top:#fff; --btn-bot:#eaf3ff; --btn-edge:#c1d5f5; --btn-ink:#19355b;
     border:1px solid #c9dcf7; text-shadow:none; opacity:1; transform:none; transition:none;
@@ -484,15 +484,42 @@
     --btn-top:#f6fbff; --btn-bot:#dcecff; --btn-edge:#9cbefa; --btn-ink:#174aaf;
     border-color:#86aef5; outline:2px solid #2563eb; outline-offset:1px;
   }
+  #viewRedeem .lp[data-p="claude"] {
+    --btn-top:#f8e9d6; --btn-bot:#e9c8a3; --btn-edge:#b4673f; --btn-ink:#4a2f1f;
+    border-color:#e4bd9e;
+  }
+  #viewRedeem .lp[data-p="grok"] {
+    --btn-top:#3d3d42; --btn-bot:#0b0b0c; --btn-edge:#000; --btn-ink:#fff;
+    border-color:#37373b;
+  }
   #viewRedeem .lp:focus-visible { outline:2px solid #174aaf; outline-offset:3px; }
   .brandbar {
     display:flex; align-items:center; gap:12px; margin:-20px -20px 18px; padding:14px 20px;
-    border-radius:21px 21px 0 0; background:#f6faff; color:var(--ink); border-bottom:1px solid var(--line);
+    border-radius:21px 21px 0 0; background:var(--bar-bg,#f6faff); color:var(--bar-ink,var(--ink)); border-bottom:1px solid var(--line);
   }
   .brandbar .mark { width:42px; height:42px; background:#fff; flex:none; }
   .brandbar .mark > span { display:grid; place-items:center; }
   .brandbar b { flex:none; font-size:18px; line-height:1.2; }
   .brandbar small { min-width:0; margin-left:auto; font-size:12px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* Claude: warm tone */
+  #redeem[data-theme=claude] { --white:#fbf6ee; --ink:#3b2a1e; --mute:#8a6f5a; --line:#ecdcc6; --ice:#f4eadb; --sky:#f1dfc9; --blue:#c4623f; --blue-2:#d97757;
+    --bar-bg:#f4e6d2; --bar-ink:#3b2a1e; background:#fbf6ee; }
+  #redeem[data-theme=claude] button { --btn-top:#ec9b79; --btn-bot:#cf6a45; --btn-edge:#92421f; --btn-ink:#fff; }
+  #redeem[data-theme=claude] button.ghost { --btn-top:#f8ecdc; --btn-bot:#ecd6bb; --btn-edge:#d2b58f; --btn-ink:#9a4a28; }
+  #redeem[data-theme=claude] .steps i.on { background:linear-gradient(90deg,#e8926f,#c4623f); }
+
+  /* Grok: black + white */
+  #redeem[data-theme=grok] { --white:#0b0b0c; --ink:#f5f5f5; --mute:#9d9da3; --line:#2b2b2f; --ice:#161618; --sky:#232327; --blue:#fff; --blue-2:#fff;
+    --bar-bg:#000; --bar-ink:#fff; background:radial-gradient(120% 70% at 50% 0%,#3a3d46 0%,rgba(58,61,70,0) 60%),linear-gradient(180deg,#25282f,#111317); border-color:#4a4d57; }
+  #redeem[data-theme=grok] input, #redeem[data-theme=grok] textarea { background:#f4f5f7; color:#0b0b0c; border-color:#fff; }
+  #redeem[data-theme=grok] input::placeholder, #redeem[data-theme=grok] textarea::placeholder { color:#8b8f98; }
+  #redeem[data-theme=grok] button { --btn-top:#ffffff; --btn-bot:#d6d6da; --btn-edge:#6f6f76; --btn-ink:#000; text-shadow:none; }
+  #redeem[data-theme=grok] button.ghost { --btn-top:#3a3a3f; --btn-bot:#232327; --btn-edge:#000; --btn-ink:#fff; }
+  #redeem[data-theme=grok] .steps i.on { background:#fff; }
+  #redeem[data-theme=grok] input:focus, #redeem[data-theme=grok] textarea:focus { background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.2); border-color:#fff; }
+  #redeem[data-theme=grok] .msg.info { color:#e6e6ea; }
+  #redeem[data-theme=grok] code { color:#fff; }
 
   /* ---------- How it works / what you need ---------- */
   .how { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:14px; }
@@ -682,25 +709,28 @@
   .lg-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); }
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
-/* Redemption category cards share the site's blue and white palette. */
+/* Matte milk tones for product choices on Home and Redeem. */
 :is(#redeem,#products) .redeem-category-group {
-  --plan-ink:#1e429f; --plan-edge:#bed3fa; --plan-bg:#eef5ff;
+  --plan-ink:#624535; --plan-edge:#e1d4c4; --plan-bg:#f7eee2; --plan-card:#fffaf2;
   margin-top:12px; padding:12px; border:1px solid var(--plan-edge); border-radius:15px;
-  background:linear-gradient(160deg,var(--plan-bg),#fff 80%);
+  background:var(--plan-bg);
 }
-:is(#redeem,#products) .redeem-category-group.go { --plan-ink:#005674; --plan-edge:#b5dce9; --plan-bg:#edf9fc; }
-:is(#redeem,#products) .redeem-category-group.pro { --plan-ink:#4e359e; --plan-edge:#d4c8f5; --plan-bg:#f4efff; }
+:is(#redeem,#products) .redeem-category-group.go { --plan-bg:#f8f1e6; }
+:is(#redeem,#products) .redeem-category-group.pro { --plan-bg:#f3e9df; }
 :is(#redeem,#products) .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 :is(#redeem,#products) .redeem-category {
   display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
-  background:#fff; border:1px solid var(--plan-edge); border-radius:11px;
-  color:#233e64; box-shadow:0 2px 0 var(--plan-bg); text-align:start; text-shadow:none; letter-spacing:0;
+  background:var(--plan-card); border:1px solid var(--plan-edge); border-radius:11px;
+  color:#3e2d22; box-shadow:none; text-align:start; text-shadow:none; letter-spacing:0;
+  transform:none; transition:background-color .18s,border-color .18s;
 }
-:is(#redeem,#products) .redeem-category:hover { border-color:var(--plan-ink); background:var(--plan-bg); }
+:is(#redeem,#products) .redeem-category::after { content:none; }
+:is(#redeem,#products) .redeem-category:hover { border-color:#ad9077; background:#fbf3e8; box-shadow:none; transform:none; }
+:is(#redeem,#products) .redeem-category:active { background:#f4e8d9; box-shadow:none; transform:none; }
 :is(#redeem,#products) .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
 .redeem-category-flag { flex:none; font-size:22px; }
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
-.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#4e688a; font-weight:600; }
+.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#6e5848; font-weight:600; }
 :is(#redeem,#products) .redeem-category-title {
   margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
   line-height:1.2; letter-spacing:.025em;
@@ -714,9 +744,10 @@
   .redeem-category-flag { font-size:19px; }
 }
 
+#products { background:#fffcf7; border-color:#e9decf; box-shadow:none; }
 #products .home-product-title {
   display:flex; align-items:center; gap:9px; margin:0 0 12px;
-  color:#19355b; font-size:19px; font-weight:800;
+  color:#3e2d22; font-size:19px; font-weight:800;
 }
 #products .home-product-title img { width:28px; height:28px; object-fit:contain; }
 #products .home-product-categories { display:grid; gap:12px; }
@@ -2975,6 +3006,7 @@ const redeemServiceTabs = [...document.querySelectorAll('#viewRedeem .lp')];
 const redeemBrandLogos = [...document.querySelectorAll('#brandMark [data-brand-logo]')];
 function applyBrand() {
   const b = BRAND[state.platform];
+  $('redeem').dataset.theme = state.platform;
   for (const button of redeemServiceTabs) {
     const selected = button.dataset.p === state.platform;
     button.classList.toggle('on', selected);
