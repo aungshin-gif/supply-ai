@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kTPnBo8qWD/dImUB3ktpjSKXsCSAJBnH5i5Rjk+85KE='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1PcVTE6JHA7FqqZ/7mWj3e2s5JW3XWI/ZHIOil7AgTU='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -723,35 +723,47 @@
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
 /* Redemption category cards share the site's blue and white palette. */
-#redeem .redeem-category-group {
+:is(#redeem,#products) .redeem-category-group {
   --plan-ink:#1e429f; --plan-edge:#bed3fa; --plan-bg:#eef5ff;
   margin-top:12px; padding:12px; border:1px solid var(--plan-edge); border-radius:15px;
   background:linear-gradient(160deg,var(--plan-bg),#fff 80%);
 }
-#redeem .redeem-category-group.go { --plan-ink:#005674; --plan-edge:#b5dce9; --plan-bg:#edf9fc; }
-#redeem .redeem-category-group.pro { --plan-ink:#4e359e; --plan-edge:#d4c8f5; --plan-bg:#f4efff; }
-#redeem .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-#redeem .redeem-category {
+:is(#redeem,#products) .redeem-category-group.go { --plan-ink:#005674; --plan-edge:#b5dce9; --plan-bg:#edf9fc; }
+:is(#redeem,#products) .redeem-category-group.pro { --plan-ink:#4e359e; --plan-edge:#d4c8f5; --plan-bg:#f4efff; }
+:is(#redeem,#products) .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+:is(#redeem,#products) .redeem-category {
   display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
   background:#fff; border:1px solid var(--plan-edge); border-radius:11px;
   color:#233e64; box-shadow:0 2px 0 var(--plan-bg); text-align:start; text-shadow:none; letter-spacing:0;
 }
-#redeem .redeem-category:hover { border-color:var(--plan-ink); background:var(--plan-bg); }
-#redeem .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
+:is(#redeem,#products) .redeem-category:hover { border-color:var(--plan-ink); background:var(--plan-bg); }
+:is(#redeem,#products) .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
 .redeem-category-flag { flex:none; font-size:22px; }
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
 .redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#4e688a; font-weight:600; }
-#redeem .redeem-category-title {
+:is(#redeem,#products) .redeem-category-title {
   margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
   line-height:1.2; letter-spacing:.025em;
 }
-#redeem .redeem-category-pro { min-height:44px; }
+:is(#redeem,#products) .redeem-category-pro { min-height:44px; }
 .redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:#254a81; }
 #redeem .redeem-selected-category button, #redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
 #redeem .redeem-category-switch { margin-top:8px; }
 @media (max-width:360px) {
-  #redeem .redeem-category { gap:7px; padding-inline:8px; }
+  :is(#redeem,#products) .redeem-category { gap:7px; padding-inline:8px; }
   .redeem-category-flag { font-size:19px; }
+}
+
+#products .home-product-title {
+  display:flex; align-items:center; gap:9px; margin:0 0 12px;
+  color:#19355b; font-size:19px; font-weight:800;
+}
+#products .home-product-title img { width:28px; height:28px; object-fit:contain; }
+#products .home-product-categories { display:grid; gap:12px; }
+#products .redeem-category-group { min-width:0; margin:0; }
+@media (min-width:900px) {
+  #products .home-product-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #products .redeem-category-grid { grid-template-columns:1fr; }
 }
 
 /* Neon accents for the sticky header navigation. */
@@ -944,22 +956,12 @@
 
 
 
-  <!-- How it works -->
-  <section class="panel reveal" id="guide">
-    <h2 class="ph"><span data-i="howT"></span> <i>//</i></h2>
-    <div class="hw">
-      <div class="hw-c s1"><div class="hw-i"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15.5" r="4.6" fill="none" stroke="#fff" stroke-width="3.2"/><path d="m11.8 11.7 8-8M16.6 6.9l2.6 2.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><em>1</em></div><b data-i="h1t"></b><p data-i="h1d"></p></div>
-      <span class="hw-a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <div class="hw-c s2"><div class="hw-i"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4" fill="#fff"/><path d="M3.6 21.2c0-4.7 3.7-7.4 8.4-7.4s8.4 2.7 8.4 7.4z" fill="#fff"/></svg></span><em>2</em></div><b data-i="h2t"></b><p data-i="h2d"></p></div>
-      <span class="hw-a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <div class="hw-c s3"><div class="hw-i"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="#fff"/><path d="m7.6 12.4 3.2 3.2 5.8-6.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><em>3</em></div><b data-i="h3t"></b><p data-i="h3d"></p></div>
-    </div>
-    <div class="vid hidden" id="vidBox">
-      <button type="button" class="vid-play" id="vidPlay" aria-label="Play tutorial">
-        <span class="vp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span>
-        <span class="vt"><b data-i="vidT"></b><small data-i="vidS"></small></span>
-      </button>
-    </div>
+  <section class="panel reveal" id="products" aria-labelledby="homeProductsTitle">
+    <h2 class="ph" id="homeProductsTitle" data-i="homeProductsTitle"></h2>
+    <section aria-labelledby="homeChatgptTitle">
+      <h3 class="home-product-title" id="homeChatgptTitle"><img src="logos/chatgpt.png" alt="">ChatGPT</h3>
+      <div class="home-product-categories" id="homeProductCategories"></div>
+    </section>
   </section>
 
   <!-- What each service needs -->
@@ -2696,6 +2698,9 @@ const CHECKER_TEXT = {
 };
 for (const [locale, strings] of Object.entries(CHECKER_TEXT)) Object.assign(T[locale], strings);
 
+const HOME_PRODUCTS_LABELS = { en:'Products', my:'ထုတ်ကုန်များ', th:'สินค้า', de:'Produkte', fr:'Produits', ja:'製品', ko:'제품' };
+for (const [locale, label] of Object.entries(HOME_PRODUCTS_LABELS)) T[locale].homeProductsTitle = label;
+
 const REDEEM_CATEGORY_TEXT = {
   en: ['Choose a ChatGPT category', 'Change category', 'Switch to the matching category', 'Your key belongs to ', 'Choose the Claude tab to use this key.', 'Philippines', 'Egypt', 'Chile'],
   my: ['ChatGPT အမျိုးအစား ရွေးပါ', 'အမျိုးအစား ပြောင်းရန်', 'ကိုက်ညီတဲ့ အမျိုးအစားသို့ ပြောင်းရန်', 'ဒီ key က အောက်ပါအမျိုးအစားအတွက်ပါ — ', 'ဒီ key ကို သုံးဖို့ Claude tab ကို ရွေးပါ။', 'Philippines', 'Egypt', 'Chile'],
@@ -2926,6 +2931,31 @@ function selectRedeemCategory(category) {
 
 document.querySelectorAll('[data-redeem-category]').forEach(button => {
   button.addEventListener('click', () => selectRedeemCategory(button.dataset.redeemCategory));
+});
+
+// Home uses the same category cards as Redeem so product options and labels stay in sync.
+for (const group of $('redeemCategories').querySelectorAll('.redeem-category-group')) {
+  const copy = group.cloneNode(true);
+  const heading = copy.querySelector('h3');
+  heading.id = 'home-' + heading.id;
+  copy.setAttribute('aria-labelledby', heading.id);
+  for (const button of copy.querySelectorAll('[data-redeem-category]')) {
+    button.dataset.homeRedeemCategory = button.dataset.redeemCategory;
+    delete button.dataset.redeemCategory;
+  }
+  $('homeProductCategories').append(copy);
+}
+$('homeProductCategories').addEventListener('click', event => {
+  const button = event.target.closest('[data-home-redeem-category]');
+  if (!button) return;
+  const running = !$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden');
+  if (!running && !pairSending && !$('btnCheck').disabled) {
+    if ($('s1').classList.contains('hidden')) backToStep1();
+    state.platform = 'chatgpt';
+    fillProduct();
+    selectRedeemCategory(button.dataset.homeRedeemCategory);
+  }
+  location.hash = '#redeem';
 });
 $('redeemChangeCategory').addEventListener('click', () => selectRedeemCategory(''));
 $('redeemSwitchCategory').addEventListener('click', () => selectRedeemCategory(redeemCategorySuggestion));
@@ -3569,7 +3599,7 @@ function renderLegal() {
 try { $('ftYear').textContent = new Date().getFullYear(); } catch (e) {}
 function route() {
   const gate = location.hash === '#redeem' && !warnOk;
-  const h = location.hash, onRedeem = h === '#redeem', onPricing = h === '#pricing', onGuide = h === '#howto', onBilling = h === '#billing', onChecker = h === '#checker', onLegal = ['#terms','#privacy','#refund'].includes(h), anchor = ['#guide','#faq','#support'].includes(h);
+  const h = location.hash, onRedeem = h === '#redeem', onPricing = h === '#pricing', onGuide = h === '#howto', onBilling = h === '#billing', onChecker = h === '#checker', onLegal = ['#terms','#privacy','#refund'].includes(h), anchor = ['#guide','#products','#faq','#support'].includes(h);
   $('viewWelcome').classList.toggle('hidden', onRedeem || onPricing || onGuide || onLegal || onBilling || onChecker);
   $('viewChecker').classList.toggle('hidden', !onChecker);
   $('viewLegal').classList.toggle('hidden', !onLegal); if (onLegal) renderLegal();
@@ -3580,7 +3610,7 @@ function route() {
   $('viewBilling').classList.toggle('hidden', !onBilling);
   const cur = onRedeem ? 'redeem' : onPricing ? 'pricing' : onGuide ? 'guide' : onBilling ? 'billing' : onChecker ? 'checker' : (anchor ? h.slice(1) : 'home');
   document.querySelectorAll('[data-nav]').forEach(a => { const current = a.dataset.nav === cur; a.classList.toggle('on', current); if (current) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
-  if (anchor) { const g = $(h.slice(1)); if (g) { g.classList.add('in'); g.scrollIntoView({ behavior:'smooth', block:'start' }); } } else window.scrollTo({ top:0, behavior:'instant' });
+  if (anchor) { const g = $(h === '#guide' ? 'products' : h.slice(1)); if (g) { g.classList.add('in'); g.scrollIntoView({ behavior:'smooth', block:'start' }); } } else window.scrollTo({ top:0, behavior:'instant' });
 }
 window.addEventListener('hashchange', route);
 $('wnChk').addEventListener('change', e => { $('wnGo').disabled = !e.target.checked; });
