@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-21Jd74z5/6PIjkKxLPJIEGFYM0NLKnyy4p9bQKN4SkI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BWNInoRoyk8EoI/a7MeMv+89esINQve3V+CC+C1Vz7o='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -406,6 +406,13 @@
   /* guide page */
   #viewGuide { max-width:980px; margin:0 auto; }
   .glogorow { grid-template-columns:repeat(4,1fr); margin:10px 0 18px; max-width:620px; }
+  #viewGuide .ph i { color:var(--mint-accent); }
+  #viewGuide .glogorow [data-g="chatgpt"] {
+    --btn-top:var(--mint-surface); --btn-bot:var(--mint-tint); --btn-edge:var(--mint-edge); --btn-ink:var(--mint-ink);
+    border:1px solid var(--mint-edge); box-shadow:0 2px 0 var(--mint-edge); text-shadow:none; transform:none;
+  }
+  #viewGuide .glogorow [data-g="chatgpt"]::after { content:none; }
+  #viewGuide .glogorow [data-g="chatgpt"].on { outline:2px solid var(--mint-accent); outline-offset:1px; }
   .gd { --gbg:#fff; --gink:#14213f; --gmute:#5b6b8f; --gacc:#2563eb; --gline:#e3ebfb; --gsoft:#f5f8ff; --ghd:#fff; --ghdink:#14213f; --gon:#fff;
         border-radius:26px; overflow:hidden; background:var(--gbg); color:var(--gink); border:1px solid var(--gline); box-shadow:0 14px 34px rgba(60,90,160,.14); }
   .gd[hidden] { display:none; }
@@ -780,13 +787,22 @@
   .redeem-category-flag { font-size:19px; }
 }
 
-#products { background:#f1f7ff; border-color:#cbdcf1; box-shadow:none; }
+#products { background:#f1f7ff; border-color:#cbdcf1; box-shadow:none; padding:12px 16px; }
+#products .ph { margin:0 0 6px; font-size:clamp(17px,4vw,21px); }
 #products .home-product-title {
-  display:flex; align-items:center; gap:9px; margin:0 0 12px;
-  color:#203c63; font-size:19px; font-weight:800;
+  display:flex; align-items:center; gap:9px; min-height:44px; padding:6px 10px;
+  background:#f7fbff; border:1px solid #cbdcf1; border-radius:10px;
+  color:#203c63; font-size:15px; font-weight:750; cursor:pointer; list-style:none;
 }
-#products .home-product-title img { width:28px; height:28px; object-fit:contain; }
-#products .home-product-categories { display:grid; gap:12px; }
+#products .home-product-title::-webkit-details-marker { display:none; }
+#products .home-product-title::after {
+  content:""; width:7px; height:7px; margin-inline-start:auto; margin-inline-end:3px;
+  border:solid #416998; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+#products details[open] > summary::after { transform:rotate(225deg); }
+#products .home-product-title:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
+#products .home-product-title img { width:24px; height:24px; object-fit:contain; }
+#products .home-product-categories { display:grid; gap:12px; margin-top:10px; }
 #products .redeem-category-group { min-width:0; margin:0; }
 #products .redeem-category { flex-direction:column; align-items:stretch; justify-content:space-between; gap:8px; }
 .home-category-label { display:flex; align-items:center; gap:8px; }
@@ -993,8 +1009,8 @@
 
   <section class="panel reveal" id="products" aria-labelledby="homeProductsTitle">
     <h2 class="ph" id="homeProductsTitle" data-i="homeProductsTitle"></h2>
-    <section aria-labelledby="homeChatgptTitle">
-      <h3 class="home-product-title" id="homeChatgptTitle"><img src="logos/chatgpt.png" alt="">ChatGPT</h3>
+    <details id="homeChatgptProducts">
+      <summary class="home-product-title" id="homeChatgptTitle"><img src="logos/chatgpt.png" alt="">ChatGPT</summary>
       <div class="home-product-categories" id="homeProductCategories"></div>
       <template id="homeProductMeta">
         <span class="home-category-meta">
@@ -1002,7 +1018,7 @@
           <span><span data-i="homeProductPrice"></span><strong class="home-category-price"></strong></span>
         </span>
       </template>
-    </section>
+    </details>
   </section>
 
   <!-- What each service needs -->
@@ -1212,7 +1228,8 @@
               <span><strong class="redeem-category-name">Chat GPT Plus</strong><span class="redeem-category-country" data-i="redeemPhilippines"></span></span>
             </button>
             <button type="button" class="redeem-category" data-redeem-category="plus-us">
-              <span class="redeem-category-flag" aria-hidden="true">🇺🇸</span><strong class="redeem-category-name">Chat GPT USA</strong>
+              <span class="redeem-category-flag" aria-hidden="true">🇺🇸</span>
+              <span><strong class="redeem-category-name">Chat GPT Plus</strong><span class="redeem-category-country" data-i="redeemUSA"></span></span>
             </button>
           </div>
         </section>
@@ -2769,7 +2786,7 @@ const REDEEM_CATEGORY_TEXT = {
   ko: ['ChatGPT 카테고리 선택', '카테고리 변경', '일치하는 카테고리로 이동', '이 키의 카테고리: ', '이 키를 사용하려면 Claude 탭을 선택하세요.', '필리핀', '이집트', '칠레']
 };
 for (const [locale, [redeemCategoryTitle, redeemCategoryChange, redeemCategorySwitch, redeemCategoryMismatch, redeemCategoryClaude, redeemPhilippines, redeemEgypt, redeemChile]] of Object.entries(REDEEM_CATEGORY_TEXT)) {
-  Object.assign(T[locale], { redeemCategoryTitle, redeemCategoryChange, redeemCategorySwitch, redeemCategoryMismatch, redeemCategoryClaude, redeemPhilippines, redeemEgypt, redeemChile });
+  Object.assign(T[locale], { redeemCategoryTitle, redeemCategoryChange, redeemCategorySwitch, redeemCategoryMismatch, redeemCategoryClaude, redeemPhilippines, redeemEgypt, redeemChile, redeemUSA:'USA' });
 }
 
 const LANGS = [
@@ -2948,7 +2965,7 @@ let state = { code:'', platform:'chatgpt', productName:'', provider:'c1', sessio
 let pollTimer = null;
 const REDEEM_CATEGORIES = new Map([
   ['plus-ph', { match:'plus-ph', title:'Chat GPT Plus', country:'redeemPhilippines', priceUsd:'16.60' }],
-  ['plus-us', { match:'plus-us', title:'Chat GPT USA', priceUsd:'18.50' }],
+  ['plus-us', { match:'plus-us', title:'Chat GPT Plus', country:'redeemUSA', priceUsd:'18.50' }],
   ['go-eg', { match:'go', title:'Chat GPT GO', country:'redeemEgypt', priceUsd:'4.60' }],
   ['go-cl', { match:'go', title:'Chat GPT GO', country:'redeemChile', priceUsd:'4.80' }],
   ['pro', { match:'pro', title:'Chat GPT Pro' }]

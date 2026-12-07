@@ -67,7 +67,14 @@ const root = path.resolve(__dirname, '..');
     console.log('PASS: Paste and allowed mock relay status lookup');
     await page.setViewportSize({ width:320, height:844 });
     await page.goto(origin + '/#products');
-    assert.equal(await page.locator('#homeChatgptTitle').textContent(), 'ChatGPT');
+    const productToggle = page.locator('#homeChatgptTitle');
+    const productCards = page.locator('#homeProductCategories');
+    assert.equal(await productToggle.textContent(), 'ChatGPT');
+    assert(!(await productCards.isVisible()));
+    const closedHeight = (await page.locator('#products').boundingBox()).height;
+    await productToggle.click();
+    await productCards.waitFor();
+    assert((await page.locator('#products').boundingBox()).height >= closedHeight * 2);
     assert.deepEqual(await page.locator('#products .redeem-category-title').allTextContents(), ['PLUS', 'GO', 'PRO']);
     assert.equal(await page.locator('#products [data-home-redeem-category]').count(), 5);
     const categorySurfaces = selector => page.locator(selector).evaluateAll(groups => groups.map(group => {
@@ -84,6 +91,14 @@ const root = path.resolve(__dirname, '..');
     for (const [category, price] of expectedPrices) {
       assert.equal(await page.locator(`[data-home-redeem-category="${category}"] .home-category-price`).textContent(), price);
     }
+    const usaCard = page.locator('[data-home-redeem-category="plus-us"]');
+    assert.equal(await usaCard.locator('.redeem-category-name').textContent(), 'Chat GPT Plus');
+    assert.equal(await usaCard.locator('.redeem-category-country').textContent(), 'USA');
+    await productToggle.click();
+    assert(!(await productCards.isVisible()));
+    await productToggle.focus();
+    await page.keyboard.press('Enter');
+    await productCards.waitFor();
     await page.locator('[data-home-redeem-category="go-cl"]').click();
     await page.locator('#wnChk').check();
     await page.locator('#wnGo').click();
@@ -137,7 +152,7 @@ const root = path.resolve(__dirname, '..');
     assert(!(await page.locator('#s2').isVisible()));
     await page.locator('#redeemSwitchCategory').click();
     assert.equal(await page.locator('#code').inputValue(), 'karina-PLUSUS01');
-    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT USA');
+    assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Plus · USA');
     await page.locator('#btnCheck').click();
     await page.locator('#s2').waitFor();
     for (const category of ['go-eg', 'go-cl', 'plus-ph']) {
@@ -151,6 +166,9 @@ const root = path.resolve(__dirname, '..');
     const tutorialIcon = page.locator('#viewGuide [data-vid="chatgpt"] .gplay');
     await tutorialIcon.waitFor();
     assert.equal(await tutorialIcon.evaluate(icon => getComputedStyle(icon).backgroundColor), 'rgb(231, 245, 236)');
+    const tutorialTab = page.locator('#viewGuide .glogorow [data-g="chatgpt"]');
+    assert((await tutorialTab.evaluate(tab => getComputedStyle(tab).backgroundImage)).includes('rgb(231, 245, 236)'));
+    assert.equal(await tutorialTab.evaluate(tab => getComputedStyle(tab).outlineColor), 'rgb(36, 116, 90)');
     await page.goto(origin + '/#billing');
     console.log('PASS: category gating, Plus mismatch recovery, both Go cards and older relay compatibility');
     await page.evaluate(() => {
