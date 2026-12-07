@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BWNInoRoyk8EoI/a7MeMv+89esINQve3V+CC+C1Vz7o='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vIgH+6MMwQwtQxJgd7zZhLOliv0RfZymvXbN3NL9ryg='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -804,14 +804,24 @@
 #products .home-product-title img { width:24px; height:24px; object-fit:contain; }
 #products .home-product-categories { display:grid; gap:12px; margin-top:10px; }
 #products .redeem-category-group { min-width:0; margin:0; }
-#products .redeem-category { flex-direction:column; align-items:stretch; justify-content:space-between; gap:8px; }
-.home-category-label { display:flex; align-items:center; gap:8px; }
-.home-category-meta {
-  display:grid; gap:4px; padding-top:7px; border-top:1px solid var(--plan-edge);
-  color:#526d90; font-size:11px; line-height:1.35; font-weight:600;
+#products .redeem-category {
+  flex-direction:column; align-items:stretch; justify-content:space-between;
+  min-height:52px; padding:6px 8px; gap:4px; border-radius:8px;
 }
-.home-category-meta > span { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 5px; }
-.home-category-meta strong { color:#203c63; }
+.home-category-label { display:block; }
+.home-category-region { display:flex; align-items:center; gap:4px; margin-top:2px; }
+#products .redeem-category-flag { font-size:13px; line-height:1; }
+#products .redeem-category-name { font-size:12px; line-height:1.25; }
+#products .redeem-category-country { margin-top:1px; font-size:11px; line-height:1.25; }
+.home-category-meta {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+  gap:2px 6px; padding-top:4px; border-top:1px solid var(--plan-edge);
+  color:#526d90; font-size:11px; line-height:1.25; font-weight:600;
+}
+.home-category-meta strong { color:#203c63; white-space:nowrap; }
+.home-category-meta > span > [data-i] {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
 @media (min-width:900px) {
   #products .home-product-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #products .redeem-category-grid { grid-template-columns:1fr; }
@@ -2970,6 +2980,11 @@ const REDEEM_CATEGORIES = new Map([
   ['go-cl', { match:'go', title:'Chat GPT GO', country:'redeemChile', priceUsd:'4.80' }],
   ['pro', { match:'pro', title:'Chat GPT Pro' }]
 ]);
+const HOME_PRO_PRODUCTS = [
+  { id:'pro-100-cl', title:'Chat GPT Pro 100 · CL', priceUsd:'90.00' },
+  { id:'pro-200-ph', title:'Chat GPT Pro 200 · PH', priceUsd:'150.00' },
+  { id:'pro-500-cl', title:'Chat GPT Pro 500 · CL', priceUsd:'430.00' }
+];
 let redeemCategory = '';
 let redeemCategorySuggestion = '';
 
@@ -3012,21 +3027,42 @@ document.querySelectorAll('[data-redeem-category]').forEach(button => {
   button.addEventListener('click', () => selectRedeemCategory(button.dataset.redeemCategory));
 });
 
-// Home uses the same category cards as Redeem so product options and labels stay in sync.
+function renderHomeProduct(button, categoryId, product) {
+  button.dataset.homeRedeemCategory = categoryId;
+  button.dataset.homeProduct = product.id || categoryId;
+  delete button.dataset.redeemCategory;
+  const label = document.createElement('span');
+  label.className = 'home-category-label';
+  label.append(...button.children);
+  const country = label.querySelector('.redeem-category-country');
+  if (country) {
+    const region = document.createElement('span');
+    region.className = 'home-category-region';
+    country.replaceWith(region);
+    region.append(label.querySelector('.redeem-category-flag'), country);
+  }
+  button.append(label, $('homeProductMeta').content.cloneNode(true));
+  button.querySelector('.redeem-category-name').textContent = product.title;
+  if (product.priceUsd) button.querySelector('.home-category-price').dataset.homePrice = '$' + product.priceUsd;
+  return button;
+}
+
+// Home shares the Redeem categories and lists each Pro variant under the existing Pro flow.
 for (const group of $('redeemCategories').querySelectorAll('.redeem-category-group')) {
   const copy = group.cloneNode(true);
   const heading = copy.querySelector('h3');
   heading.id = 'home-' + heading.id;
   copy.setAttribute('aria-labelledby', heading.id);
   for (const button of copy.querySelectorAll('[data-redeem-category]')) {
-    button.dataset.homeRedeemCategory = button.dataset.redeemCategory;
-    delete button.dataset.redeemCategory;
-    const label = document.createElement('span');
-    label.className = 'home-category-label';
-    label.append(...button.children);
-    button.append(label, $('homeProductMeta').content.cloneNode(true));
-    const { priceUsd } = REDEEM_CATEGORIES.get(button.dataset.homeRedeemCategory);
-    if (priceUsd) button.querySelector('.home-category-price').dataset.homePrice = '$' + priceUsd;
+    const categoryId = button.dataset.redeemCategory;
+    if (categoryId !== 'pro') {
+      renderHomeProduct(button, categoryId, REDEEM_CATEGORIES.get(categoryId));
+      continue;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'redeem-category-grid';
+    grid.append(...HOME_PRO_PRODUCTS.map(product => renderHomeProduct(button.cloneNode(true), categoryId, product)));
+    button.replaceWith(grid);
   }
   $('homeProductCategories').append(copy);
 }
