@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6D7IuX9xVUFFbYsvM7r+meUU6AUtNgvwPmqEu7NYfPA='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kTPnBo8qWD/dImUB3ktpjSKXsCSAJBnH5i5Rjk+85KE='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -722,6 +722,28 @@
   .lg-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); }
   .lg-tabs a { padding:8px 14px; border-radius:99px; background:var(--sky); color:var(--blue); font-weight:700; text-decoration:none; font-size:14px; }
 
+/* Redemption category cards share the site's blue and white palette. */
+#redeem .redeem-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:8px 0 18px; }
+#redeem .redeem-category {
+  display:flex; align-items:center; gap:10px; min-height:62px; margin:0; padding:10px 12px;
+  background:linear-gradient(145deg,#fff,#edf5ff); border:1px solid #d2e2f8; border-radius:13px;
+  color:#233e64; box-shadow:0 2px 0 #d4e5fa; text-align:start; text-shadow:none; letter-spacing:0;
+}
+#redeem .redeem-category:hover { border-color:#87b5f1; background:#eaf4ff; }
+#redeem .redeem-category:focus-visible, #redeemKeyEntry button:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
+.redeem-category-flag { flex:none; font-size:22px; }
+.redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
+.redeem-category-country { display:block; margin-top:2px; font-size:12px; color:#4e688a; font-weight:600; }
+#redeemCategories h3 { margin:12px 0 0; font-size:13px; color:#4e688a; }
+#redeem .redeem-category-pro { width:auto; min-height:44px; margin-top:2px; }
+.redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:#254a81; }
+#redeem .redeem-selected-category button, #redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
+#redeem .redeem-category-switch { margin-top:8px; }
+@media (max-width:360px) {
+  #redeem .redeem-category { gap:7px; padding-inline:8px; }
+  .redeem-category-flag { font-size:19px; }
+}
+
 /* Neon accents for the sticky header navigation. */
 .nav .brand b { font-weight:750; letter-spacing:-.035em; }
 .nav .links { display:flex; align-items:center; gap:3px; min-width:0; }
@@ -1117,12 +1139,44 @@
 
     <!-- Step 1 -->
     <div id="s1">
-      <h2 data-i="s1t"></h2>
-      <p class="hint" style="margin:0 0 12px" data-i="s1h"></p>
-      <label for="code" data-i="keyLabel"></label>
-      <div class="pair-paste-row"><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="ghost" data-pair-paste="code" data-i="paste"></button></div>
-      <button id="btnCheck" data-i="check"></button>
-      <div id="m1"></div>
+      <section id="redeemCategories" aria-labelledby="redeemCategoryTitle">
+        <h2 id="redeemCategoryTitle" data-i="redeemCategoryTitle"></h2>
+        <h3>Plus</h3>
+        <div class="redeem-category-grid">
+          <button type="button" class="redeem-category" data-redeem-category="plus-ph">
+            <span class="redeem-category-flag" aria-hidden="true">🇵🇭</span>
+            <span><strong class="redeem-category-name">Chat GPT Plus</strong><span class="redeem-category-country" data-i="redeemPhilippines"></span></span>
+          </button>
+          <button type="button" class="redeem-category" data-redeem-category="plus-us">
+            <span class="redeem-category-flag" aria-hidden="true">🇺🇸</span><strong class="redeem-category-name">Chat GPT USA</strong>
+          </button>
+        </div>
+        <h3>Go</h3>
+        <div class="redeem-category-grid">
+          <button type="button" class="redeem-category" data-redeem-category="go-eg">
+            <span class="redeem-category-flag" aria-hidden="true">🇪🇬</span>
+            <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemEgypt"></span></span>
+          </button>
+          <button type="button" class="redeem-category" data-redeem-category="go-cl">
+            <span class="redeem-category-flag" aria-hidden="true">🇨🇱</span>
+            <span><strong class="redeem-category-name">Chat GPT GO</strong><span class="redeem-category-country" data-i="redeemChile"></span></span>
+          </button>
+        </div>
+        <button type="button" class="redeem-category redeem-category-pro" data-redeem-category="pro"><strong class="redeem-category-name">Chat GPT Pro</strong></button>
+      </section>
+      <div id="redeemKeyEntry" hidden>
+        <div id="redeemSelectedCategory" class="redeem-selected-category" hidden>
+          <strong id="redeemCategoryLabel"></strong>
+          <button type="button" class="ghost" id="redeemChangeCategory" data-i="redeemCategoryChange"></button>
+        </div>
+        <h2 data-i="s1t"></h2>
+        <p class="hint" style="margin:0 0 12px" data-i="s1h"></p>
+        <label for="code" data-i="keyLabel"></label>
+        <div class="pair-paste-row"><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="ghost" data-pair-paste="code" data-i="paste"></button></div>
+        <button id="btnCheck" data-i="check"></button>
+        <div id="m1" aria-live="polite"></div>
+        <button type="button" class="ghost redeem-category-switch" id="redeemSwitchCategory" data-i="redeemCategorySwitch" hidden></button>
+      </div>
     </div>
 
     <!-- Step 2 -->
@@ -2624,6 +2678,19 @@ const CHECKER_TEXT = {
 };
 for (const [locale, strings] of Object.entries(CHECKER_TEXT)) Object.assign(T[locale], strings);
 
+const REDEEM_CATEGORY_TEXT = {
+  en: ['Choose a ChatGPT category', 'Change category', 'Switch to the matching category', 'Your key belongs to ', 'Choose the Claude tab to use this key.', 'Philippines', 'Egypt', 'Chile'],
+  my: ['ChatGPT အမျိုးအစား ရွေးပါ', 'အမျိုးအစား ပြောင်းရန်', 'ကိုက်ညီတဲ့ အမျိုးအစားသို့ ပြောင်းရန်', 'ဒီ key က အောက်ပါအမျိုးအစားအတွက်ပါ — ', 'ဒီ key ကို သုံးဖို့ Claude tab ကို ရွေးပါ။', 'Philippines', 'Egypt', 'Chile'],
+  th: ['เลือกประเภท ChatGPT', 'เปลี่ยนประเภท', 'เปลี่ยนเป็นประเภทที่ตรงกัน', 'คีย์นี้ใช้กับ ', 'เลือกแท็บ Claude เพื่อใช้คีย์นี้', 'ฟิลิปปินส์', 'อียิปต์', 'ชิลี'],
+  de: ['ChatGPT-Kategorie auswählen', 'Kategorie ändern', 'Zur passenden Kategorie wechseln', 'Dein Schlüssel gehört zu ', 'Wähle den Claude-Tab für diesen Schlüssel.', 'Philippinen', 'Ägypten', 'Chile'],
+  fr: ['Choisir une catégorie ChatGPT', 'Changer de catégorie', 'Choisir la catégorie correspondante', 'Votre clé correspond à : ', 'Sélectionnez l’onglet Claude pour utiliser cette clé.', 'Philippines', 'Égypte', 'Chili'],
+  ja: ['ChatGPT のカテゴリーを選択', 'カテゴリーを変更', '該当するカテゴリーに切り替える', 'このキーのカテゴリー：', 'このキーを使うには Claude タブを選択してください。', 'フィリピン', 'エジプト', 'チリ'],
+  ko: ['ChatGPT 카테고리 선택', '카테고리 변경', '일치하는 카테고리로 이동', '이 키의 카테고리: ', '이 키를 사용하려면 Claude 탭을 선택하세요.', '필리핀', '이집트', '칠레']
+};
+for (const [locale, [redeemCategoryTitle, redeemCategoryChange, redeemCategorySwitch, redeemCategoryMismatch, redeemCategoryClaude, redeemPhilippines, redeemEgypt, redeemChile]] of Object.entries(REDEEM_CATEGORY_TEXT)) {
+  Object.assign(T[locale], { redeemCategoryTitle, redeemCategoryChange, redeemCategorySwitch, redeemCategoryMismatch, redeemCategoryClaude, redeemPhilippines, redeemEgypt, redeemChile });
+}
+
 const LANGS = [
   ['en','English','EN'], ['my','မြန်မာ','MY'], ['th','ไทย','TH'], ['de','Deutsch','DE'],
   ['fr','Français','FR'], ['ja','日本語','JA'], ['ko','한국어','KO']
@@ -2798,6 +2865,55 @@ function renderGiftDurations() {
 const PRODUCTS = { chatgpt:{ type:'area' }, claude:{ type:'input' }, grok:{ type:'area' }, x:{ type:'input' } };
 let state = { code:'', platform:'', productName:'', provider:'c1', session:null };
 let pollTimer = null;
+const REDEEM_CATEGORIES = new Map([
+  ['plus-ph', { match:'plus-ph', title:'Chat GPT Plus', country:'redeemPhilippines' }],
+  ['plus-us', { match:'plus-us', title:'Chat GPT USA' }],
+  ['go-eg', { match:'go', title:'Chat GPT GO', country:'redeemEgypt' }],
+  ['go-cl', { match:'go', title:'Chat GPT GO', country:'redeemChile' }],
+  ['pro', { match:'pro', title:'Chat GPT Pro' }]
+]);
+let redeemCategory = '';
+let redeemCategorySuggestion = '';
+
+function redeemCategoryLabel(id) {
+  const category = REDEEM_CATEGORIES.get(id);
+  return category ? category.title + (category.country ? ' · ' + t(category.country) : '') : '';
+}
+
+function syncRedeemCategory() {
+  const chatgpt = !state.platform || state.platform === 'chatgpt';
+  $('redeemCategories').hidden = !chatgpt || Boolean(redeemCategory);
+  $('redeemKeyEntry').hidden = chatgpt && !redeemCategory;
+  $('redeemSelectedCategory').hidden = !chatgpt || !redeemCategory;
+  $('redeemCategoryLabel').textContent = redeemCategoryLabel(redeemCategory);
+}
+
+function clearRedeemCategoryFeedback() {
+  const message = $('m1');
+  message._m = null;
+  message.className = '';
+  message.textContent = '';
+  redeemCategorySuggestion = '';
+  $('redeemSwitchCategory').hidden = true;
+}
+
+function selectRedeemCategory(category) {
+  if ($('btnCheck').disabled) return;
+  redeemCategory = category;
+  clearRedeemCategoryFeedback();
+  syncRedeemCategory();
+  if (category) $('code').focus();
+  else $('redeemCategoryTitle').scrollIntoView({ block:'nearest' });
+}
+
+document.querySelectorAll('[data-redeem-category]').forEach(button => {
+  button.addEventListener('click', () => selectRedeemCategory(button.dataset.redeemCategory));
+});
+$('redeemChangeCategory').addEventListener('click', () => selectRedeemCategory(''));
+$('redeemSwitchCategory').addEventListener('click', () => selectRedeemCategory(redeemCategorySuggestion));
+$('code').addEventListener('input', () => {
+  if (redeemCategorySuggestion) clearRedeemCategoryFeedback();
+});
 
 function setStep(n) { document.querySelectorAll('.steps i').forEach((el, i) => el.classList.toggle('on', i < n)); }
 
@@ -2909,6 +3025,8 @@ $('btnPaste').addEventListener('click', async () => {
 $('btnCheck').onclick = async () => {
   const code = $('code').value.trim();
   const m = $('m1');
+  if ($('redeemKeyEntry').hidden || $('btnCheck').disabled) return;
+  clearRedeemCategoryFeedback();
   if (!code) return showK(m, 'err', 'enterKey');
   setBusy($('btnCheck'), true, 'checking');
   if (CLONE_RE.test(code)) {                                // clone key ("Your key"): try the Pair flow first
@@ -3344,6 +3462,8 @@ function applyLang() {
   buildStrip();
   fillProduct();
   ['m1','m2','status'].forEach(id => rerender($(id)));
+  syncRedeemCategory();
+  if (redeemCategorySuggestion) showK($('m1'), 'err', 'redeemCategoryMismatch', redeemCategoryLabel(redeemCategorySuggestion));
   $('langMenu').querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.l === lang));
   renderLegal();
   renderPairStatus();
@@ -3498,7 +3618,7 @@ async function pairDemo(path, body) {                    // ?demo=1 only: the fa
   if (path === '/check') {
     let status = 'ready';
     if (pairDemoPolls > 0) { pairDemoPolls++; status = pairDemoPolls > 2 ? 'used' : 'processing'; }
-    return { http:200, json:{ ok:true, data:{ state:'ok', status, credentialKind:'chatgpt_session', productName:'ChatGPT Plus' } } };
+    return { http:200, json:{ ok:true, data:{ state:'ok', status, credentialKind:'chatgpt_session', productName:'ChatGPT Plus', category:'plus-ph' } } };
   }
   pairDemoPolls = 1;
   return { http:200, json:{ ok:true, data:{ state:'processing' } } };
@@ -3525,6 +3645,23 @@ async function pairCheck(code, m) {
   if (d.status === 'used') { showK(m, 'err', 'used'); return true; }
   if (d.status === 'uncertain') { showK(m, 'err', 'c3unc'); return true; }
   if (d.status === 'failed') { showK(m, 'err', 'blocked'); return true; }
+  if (redeemCategory && platform === 'claude') {
+    showK(m, 'err', 'redeemCategoryClaude');
+    return true;
+  }
+  if (platform === 'chatgpt' && !redeemCategory) {
+    state.platform = 'chatgpt';
+    applyBrand();
+    syncRedeemCategory();
+    return true;
+  }
+  const matchingCard = [...REDEEM_CATEGORIES].find(([, category]) => category.match === d.category)?.[0];
+  if (matchingCard && REDEEM_CATEGORIES.get(redeemCategory)?.match !== d.category) {
+    redeemCategorySuggestion = matchingCard;
+    showK(m, 'err', 'redeemCategoryMismatch', redeemCategoryLabel(matchingCard));
+    $('redeemSwitchCategory').hidden = false;
+    return true;
+  }
   state = { code, platform, productName: d.productName || '', provider:'pair', session:null, awaiting: d.status === 'awaiting_confirmation' };
   if (d.status === 'processing') { fillProduct(); pairTrack(code, false); return true; }
   fillProduct();
@@ -3687,14 +3824,20 @@ function backToStep1() {                                   // leave step 2/3 and
   $('code').value = ''; $('credInput').value = ''; $('credArea').value = '';
   ['m1','m2'].forEach(id => { const e = $(id); e.className = ''; e.textContent = ''; e._m = null; });
   $('confirmBox').classList.add('hidden');
+  redeemCategory = '';
+  clearRedeemCategoryFeedback();
+  syncRedeemCategory();
   setStep(1); syncLock();
 }
 document.querySelectorAll('#viewRedeem .lp').forEach(btn => btn.addEventListener('click', () => {
-  if (pairSending) return;
+  if (pairSending || $('btnCheck').disabled) return;
   if (!$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden')) return;   // activation running: do not interrupt
   const p = btn.dataset.p, wasStep1 = !$('s1').classList.contains('hidden');
   if (!wasStep1) backToStep1();
   state = { code:'', platform: (wasStep1 && state.platform === p && !state.code) ? '' : p, productName:'', provider:'c1', session:null };
+  redeemCategory = '';
+  clearRedeemCategoryFeedback();
+  syncRedeemCategory();
   if (state.platform) fillProduct(); else applyBrand();
   if (state.platform === 'gemini') showK($('m1'), 'info', 'geminiSoon');
 }));
