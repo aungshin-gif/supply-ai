@@ -75,11 +75,14 @@ const root = path.resolve(__dirname, '..');
     await productToggle.click();
     await productCards.waitFor();
     assert((await page.locator('#products').boundingBox()).height >= closedHeight * 2);
+    assert(closedHeight <= 90);
     assert(await page.locator('#products .redeem-category').evaluateAll(cards => cards.every(card => {
       const bounds = card.getBoundingClientRect();
       return bounds.height >= 44 && bounds.height <= 90 && card.scrollWidth <= card.clientWidth + 1;
     })));
     assert.deepEqual(await page.locator('#products .redeem-category-title').allTextContents(), ['PLUS', 'GO', 'PRO']);
+    assert(await page.locator('#products .redeem-category-title').evaluateAll(headings =>
+      headings.every(heading => Number.parseFloat(getComputedStyle(heading).fontSize) <= 18)));
     assert.equal(await page.locator('#products [data-home-redeem-category]').count(), 7);
     const categorySurfaces = selector => page.locator(selector).evaluateAll(groups => groups.map(group => {
       const card = group.querySelector('.redeem-category');
@@ -98,8 +101,13 @@ const root = path.resolve(__dirname, '..');
     for (const [product, price] of expectedPrices) {
       assert.equal(await page.locator(`[data-home-product="${product}"] .home-category-price`).textContent(), price);
     }
-    assert.deepEqual(await page.locator('#products [data-home-redeem-category="pro"] .redeem-category-name').allTextContents(),
-      ['Chat GPT Pro 100 · CL', 'Chat GPT Pro 200 · PH', 'Chat GPT Pro 500 · CL']);
+    const proCards = page.locator('#products [data-home-redeem-category="pro"]');
+    assert.deepEqual(await proCards.locator('.redeem-category-name').allTextContents(), ['Pro 100', 'Pro 200', 'Pro 500']);
+    assert.deepEqual(await proCards.locator('.redeem-category-country').allTextContents(), Array(3).fill('Philippines'));
+    assert.deepEqual(await proCards.locator('.redeem-category-flag').allTextContents(), Array(3).fill('🇵🇭'));
+    await page.setViewportSize({ width:768, height:844 });
+    assert.equal(await productCards.evaluate(cards => getComputedStyle(cards).gridTemplateColumns.split(' ').length), 3);
+    await page.setViewportSize({ width:320, height:844 });
     const usaCard = page.locator('[data-home-redeem-category="plus-us"]');
     assert.equal(await usaCard.locator('.redeem-category-name').textContent(), 'Chat GPT Plus');
     assert.equal(await usaCard.locator('.redeem-category-country').textContent(), 'USA');

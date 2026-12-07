@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vIgH+6MMwQwtQxJgd7zZhLOliv0RfZymvXbN3NL9ryg='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-87jlIhXO6wk1n4Ne+RhH1NLduegH7mnoKM/QNCiAmVM='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -775,8 +775,8 @@
 .redeem-category-name { display:block; font-size:13px; font-weight:750; line-height:1.4; }
 .redeem-category-country { display:block; margin-top:2px; font-size:12px; color:var(--plan-muted); font-weight:600; }
 :is(#redeem,#products) .redeem-category-title {
-  margin:0 0 8px; color:var(--plan-ink); font-size:clamp(21px,4vw,26px); font-weight:850;
-  line-height:1.2; letter-spacing:.025em;
+  margin:0 0 5px; color:var(--plan-ink); font-size:clamp(15px,2.4vw,18px); font-weight:750;
+  line-height:1.25; letter-spacing:.02em;
 }
 :is(#redeem,#products) .redeem-category-pro { min-height:44px; }
 .redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:var(--blue); }
@@ -787,10 +787,13 @@
   .redeem-category-flag { font-size:19px; }
 }
 
-#products { background:#f1f7ff; border-color:#cbdcf1; box-shadow:none; padding:12px 16px; }
-#products .ph { margin:0 0 6px; font-size:clamp(17px,4vw,21px); }
+#products {
+  max-width:900px; margin-inline:auto; padding:8px 10px; border-radius:16px;
+  background:#f1f7ff; border-color:#cbdcf1; box-shadow:none;
+}
+#products .ph { margin:0 0 4px; font-size:clamp(16px,3.5vw,18px); line-height:1.25; }
 #products .home-product-title {
-  display:flex; align-items:center; gap:9px; min-height:44px; padding:6px 10px;
+  display:flex; align-items:center; gap:7px; min-height:44px; padding:4px 8px;
   background:#f7fbff; border:1px solid #cbdcf1; border-radius:10px;
   color:#203c63; font-size:15px; font-weight:750; cursor:pointer; list-style:none;
 }
@@ -802,8 +805,9 @@
 #products details[open] > summary::after { transform:rotate(225deg); }
 #products .home-product-title:focus-visible { outline:2px solid #365ec8; outline-offset:2px; }
 #products .home-product-title img { width:24px; height:24px; object-fit:contain; }
-#products .home-product-categories { display:grid; gap:12px; margin-top:10px; }
-#products .redeem-category-group { min-width:0; margin:0; }
+#products .home-product-categories { display:grid; gap:6px; margin-top:6px; }
+#products .redeem-category-group { min-width:0; margin:0; padding:6px; border-radius:10px; }
+#products .redeem-category-grid { gap:5px; }
 #products .redeem-category {
   flex-direction:column; align-items:stretch; justify-content:space-between;
   min-height:52px; padding:6px 8px; gap:4px; border-radius:8px;
@@ -822,7 +826,7 @@
 .home-category-meta > span > [data-i] {
   position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
-@media (min-width:900px) {
+@media (min-width:720px) {
   #products .home-product-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #products .redeem-category-grid { grid-template-columns:1fr; }
 }
@@ -2981,9 +2985,9 @@ const REDEEM_CATEGORIES = new Map([
   ['pro', { match:'pro', title:'Chat GPT Pro' }]
 ]);
 const HOME_PRO_PRODUCTS = [
-  { id:'pro-100-cl', title:'Chat GPT Pro 100 · CL', priceUsd:'90.00' },
-  { id:'pro-200-ph', title:'Chat GPT Pro 200 · PH', priceUsd:'150.00' },
-  { id:'pro-500-cl', title:'Chat GPT Pro 500 · CL', priceUsd:'430.00' }
+  { id:'pro-100-cl', title:'Pro 100', priceUsd:'90.00' },
+  { id:'pro-200-ph', title:'Pro 200', priceUsd:'150.00' },
+  { id:'pro-500-cl', title:'Pro 500', priceUsd:'430.00' }
 ];
 let redeemCategory = '';
 let redeemCategorySuggestion = '';
@@ -3048,6 +3052,7 @@ function renderHomeProduct(button, categoryId, product) {
 }
 
 // Home shares the Redeem categories and lists each Pro variant under the existing Pro flow.
+const philippinesCard = $('redeemCategories').querySelector('[data-redeem-category="plus-ph"]');
 for (const group of $('redeemCategories').querySelectorAll('.redeem-category-group')) {
   const copy = group.cloneNode(true);
   const heading = copy.querySelector('h3');
@@ -3061,7 +3066,7 @@ for (const group of $('redeemCategories').querySelectorAll('.redeem-category-gro
     }
     const grid = document.createElement('div');
     grid.className = 'redeem-category-grid';
-    grid.append(...HOME_PRO_PRODUCTS.map(product => renderHomeProduct(button.cloneNode(true), categoryId, product)));
+    grid.append(...HOME_PRO_PRODUCTS.map(product => renderHomeProduct(philippinesCard.cloneNode(true), categoryId, product)));
     button.replaceWith(grid);
   }
   $('homeProductCategories').append(copy);
