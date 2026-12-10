@@ -18,6 +18,7 @@ const root = path.resolve(__dirname, '..');
     browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
     let apiCalls = 0, forbiddenCalls = 0, youtubeCalls = 0;
+    const redeemBodies = [];
     await context.route('https://**/*', async route => {
       const url = new URL(route.request().url());
       if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/status') {
@@ -32,9 +33,16 @@ const root = path.resolve(__dirname, '..');
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
         const { cloneKey } = route.request().postDataJSON();
-        const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
-        return route.fulfill({ headers, json:{ ok:true, data:{ state:'ok', status:'ready', credentialKind:'chatgpt_session',
+        const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-OLDUSA01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
+        const credentialKind = cloneKey === 'karina-PLUSUS01' ? 'uid' : 'chatgpt_session';
+        return route.fulfill({ headers, json:{ ok:true, data:{ state:'ok', status:'ready', credentialKind,
           productName:category === 'go' ? 'ChatGPT Go' : 'ChatGPT Plus', category } } });
+      }
+      if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/redeem') {
+        const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status:204, headers });
+        redeemBodies.push(route.request().postDataJSON());
+        return route.fulfill({ headers, json:{ ok:true, data:{ state:'success' } } });
       }
       if (url.origin === 'https://redeem.gamepayhub.shop' && url.pathname === '/api/v1/check') {
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
@@ -230,6 +238,8 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await proRow.locator('.redeem-category-country').textContent(), 'Philippines');
     assert.equal(await proRow.locator('.redeem-category-flag').textContent(), '🇵🇭');
     await page.locator('[data-redeem-category="plus-ph"]').click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'redeemKeyTitle');
+    assert(await page.locator('#code').isVisible());
     await page.locator('#code').fill('karina-PLUSUS01');
     await page.locator('#btnCheck').click();
     await page.locator('#redeemSwitchCategory').waitFor();
@@ -239,12 +249,33 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Plus · USA');
     await page.locator('#btnCheck').click();
     await page.locator('#s2').waitFor();
+    assert(await page.locator('#uidGuide').isVisible());
+    assert.deepEqual(await page.locator('#uidGuide code').allTextContents(), ['"account":{"id":"', '"planType"']);
+    assert(await page.getByLabel('ChatGPT Account ID (UID)', { exact:true }).isVisible());
+    assert(!(await page.locator('#credArea').isVisible()));
+    await page.locator('#consent').check();
+    await page.locator('#credInput').fill('{"accessToken":"fake-session"}');
+    await page.locator('#btnRedeem').click();
+    assert.equal(redeemBodies.length, 0);
+    const uid = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+    await page.locator('#credInput').fill(uid.toUpperCase());
+    await page.locator('#btnRedeem').click();
+    await page.locator('#s3').waitFor();
+    assert.deepEqual(redeemBodies, [{ cloneKey:'karina-PLUSUS01', credential:uid, consent:true }]);
+    await page.reload();
+    await page.locator('[data-redeem-category="plus-us"]').click();
+    await page.locator('#code').fill('karina-OLDUSA01');
+    await page.locator('#btnCheck').click();
+    await page.waitForFunction(() => document.querySelector('#m1')._m?.key === 'uidUnavailable');
+    assert(!(await page.locator('#s2').isVisible()));
     for (const category of ['go-eg', 'go-cl', 'plus-ph']) {
       await page.reload();
       await page.locator(`[data-redeem-category="${category}"]`).click();
       await page.locator('#code').fill(category === 'plus-ph' ? 'karina-OLDKEY01' : 'karina-GOKEY001');
       await page.locator('#btnCheck').click();
       await page.locator('#s2').waitFor();
+      assert(await page.locator('#credArea').isVisible());
+      assert(!(await page.locator('#uidGuide').isVisible()));
     }
     await page.goto(origin + '/#products');
     await productToggle.click();
