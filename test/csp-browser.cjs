@@ -33,9 +33,11 @@ const root = path.resolve(__dirname, '..');
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
         const { cloneKey } = route.request().postDataJSON();
-        const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-OLDUSA01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
-        const credentialKind = cloneKey === 'karina-PLUSUS01' ? 'uid' : 'chatgpt_session';
+        const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-PLUSUS02':'plus-us', 'karina-OLDUSA01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
+        const dual = cloneKey === 'karina-PLUSUS01' || cloneKey === 'karina-PLUSUS02';
+        const credentialKind = dual ? 'uid' : 'chatgpt_session';
         return route.fulfill({ headers, json:{ ok:true, data:{ state:'ok', status:'ready', credentialKind,
+          ...(dual && { credentialKinds:['uid', 'chatgpt_session'] }),
           productName:category === 'go' ? 'ChatGPT Go' : 'ChatGPT Plus', category } } });
       }
       if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/redeem') {
@@ -253,6 +255,8 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(await page.locator('#uidGuide code').allTextContents(), ['"account":{"id":"', '"planType"']);
     assert(await page.getByLabel('ChatGPT Account ID (UID)', { exact:true }).isVisible());
     assert(!(await page.locator('#credArea').isVisible()));
+    const methods = page.locator('#plusUsMethods');
+    assert(await methods.getByRole('radio', { name:'UID', exact:true }).isChecked());
     await page.locator('#consent').check();
     await page.locator('#credInput').fill('{"accessToken":"fake-session"}');
     await page.locator('#btnRedeem').click();
@@ -264,10 +268,30 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(redeemBodies, [{ cloneKey:'karina-PLUSUS01', credential:uid, consent:true }]);
     await page.reload();
     await page.locator('[data-redeem-category="plus-us"]').click();
+    await page.locator('#code').fill('karina-PLUSUS02');
+    await page.locator('#btnCheck').click();
+    await methods.waitFor();
+    await page.locator('#credInput').fill(uid);
+    await page.locator('#consent').check();
+    await methods.getByText('Session', { exact:true }).click();
+    assert(await page.locator('#credArea').isVisible());
+    assert(!(await page.locator('#uidGuide').isVisible()));
+    assert(await page.locator('#plusUsGmailHint').isVisible());
+    assert(!(await page.locator('#consent').isChecked()));
+    assert.equal(await page.locator('#credInput').inputValue(), '');
+    const session = { accessToken:'fake-session', user:{ email:'owner@example.invalid' }, account:{ id:uid } };
+    await page.locator('#credArea').fill(JSON.stringify(session));
+    await page.locator('#consent').check();
+    await page.locator('#btnRedeem').click();
+    await page.locator('#s3').waitFor();
+    assert.deepEqual(redeemBodies[1], { cloneKey:'karina-PLUSUS02', credential:session, consent:true });
+    await page.reload();
+    await page.locator('[data-redeem-category="plus-us"]').click();
     await page.locator('#code').fill('karina-OLDUSA01');
     await page.locator('#btnCheck').click();
-    await page.waitForFunction(() => document.querySelector('#m1')._m?.key === 'uidUnavailable');
-    assert(!(await page.locator('#s2').isVisible()));
+    await page.locator('#s2').waitFor();
+    assert(await page.locator('#credArea').isVisible());
+    assert(!(await methods.isVisible()));
     for (const category of ['go-eg', 'go-cl', 'plus-ph']) {
       await page.reload();
       await page.locator(`[data-redeem-category="${category}"]`).click();
