@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-78t0iapIS8zH2HsXpBf7EJ5JAjGDgDqzVHsCf4VXQrA='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6a/bMpJnKGT0qeDphWIXPupeThe/490yj0TQedtLxF8='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -254,6 +254,7 @@
   @media (max-width:720px) { .nd { grid-template-columns:1fr; } .nd-c { gap:11px; padding:12px; } .nd-c .lg { width:46px; height:46px; border-radius:14px; } .nd-c .lg img { width:28px; height:28px; } .nd-c > svg { display:none; } .nd-c p { font-size:13px; } .panel { padding:18px 16px; } }
   .nd-c { display:flex; align-items:center; gap:14px; padding:14px; border-radius:20px; border:1px solid var(--line); transition:transform .2s, box-shadow .2s; }
   .nd-c:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+  .nd-c.service-locked:hover { transform:none; box-shadow:none; }
   .nd-c > svg { width:22px; height:22px; color:#8aa3c8; margin-left:auto; flex:none; }
   .nd-c b { display:block; font-size:17px; } .nd-c p { margin:2px 0 0; color:var(--mute); font-size:14px; word-break:break-word; }
   .nd-c .lg { width:56px; height:56px; border-radius:16px; background:#fff; display:grid; place-items:center; flex:none; box-shadow:0 3px 0 rgba(15,37,71,.12), 0 8px 14px rgba(15,37,71,.08); }
@@ -503,9 +504,14 @@
     border-color:#e4bd9e;
   }
   #viewRedeem .lp[data-p="grok"] {
-    --btn-top:#3d3d42; --btn-bot:#0b0b0c; --btn-edge:#000; --btn-ink:#fff;
+    --btn-ink:#fff;
+    background:#202227;
     border-color:#37373b;
   }
+  #viewRedeem .lp:disabled { opacity:1; box-shadow:none; }
+  #viewRedeem .lp:disabled::after { content:none; }
+  .lp .lock-icon { position:absolute; top:4px; right:4px; font-size:11px; }
+  .lp .lock-label { font-size:10px; line-height:1.25; letter-spacing:0; overflow-wrap:anywhere; }
   #viewRedeem .lp:focus-visible { outline:2px solid #174aaf; outline-offset:3px; }
   #viewRedeem .lp[data-p="chatgpt"] {
     --btn-top:var(--mint-surface); --btn-bot:var(--mint-tint); --btn-edge:var(--mint-edge); --btn-ink:var(--mint-ink);
@@ -548,16 +554,19 @@
   #redeem[data-theme=claude] .steps i.on { background:linear-gradient(90deg,#e8926f,#c4623f); }
 
   /* Grok: black + white */
-  #redeem[data-theme=grok] { --white:#0b0b0c; --ink:#f5f5f5; --mute:#9d9da3; --line:#2b2b2f; --ice:#161618; --sky:#232327; --blue:#fff; --blue-2:#fff;
-    --bar-bg:#000; --bar-ink:#fff; background:radial-gradient(120% 70% at 50% 0%,#3a3d46 0%,rgba(58,61,70,0) 60%),linear-gradient(180deg,#25282f,#111317); border-color:#4a4d57; }
+  #redeem[data-theme=grok] { --white:#0b0b0c; --ink:#f5f5f5; --mute:#c0c2ca; --line:#2b2b2f; --ice:#161618; --sky:#232327; --blue:#fff; --blue-2:#fff;
+    --bar-bg:#000; --bar-ink:#fff; color:var(--ink); background:radial-gradient(120% 70% at 50% 0%,#3a3d46 0%,rgba(58,61,70,0) 60%),linear-gradient(180deg,#25282f,#111317); border-color:#4a4d57; }
   #redeem[data-theme=grok] input, #redeem[data-theme=grok] textarea { background:#f4f5f7; color:#0b0b0c; border-color:#fff; }
-  #redeem[data-theme=grok] input::placeholder, #redeem[data-theme=grok] textarea::placeholder { color:#8b8f98; }
+  #redeem[data-theme=grok] input::placeholder, #redeem[data-theme=grok] textarea::placeholder { color:#5e6470; }
   #redeem[data-theme=grok] button { --btn-top:#ffffff; --btn-bot:#d6d6da; --btn-edge:#6f6f76; --btn-ink:#000; text-shadow:none; }
   #redeem[data-theme=grok] button.ghost { --btn-top:#3a3a3f; --btn-bot:#232327; --btn-edge:#000; --btn-ink:#fff; }
   #redeem[data-theme=grok] .steps i.on { background:#fff; }
   #redeem[data-theme=grok] input:focus, #redeem[data-theme=grok] textarea:focus { background:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.2); border-color:#fff; }
   #redeem[data-theme=grok] .msg.info { color:#e6e6ea; }
   #redeem[data-theme=grok] code { color:#fff; }
+  #redeem[data-theme=grok] #credGuide .cpbtn { color:#101115; background:#f5f5f5; }
+  #redeem[data-theme=grok] .cinfo.ok { color:#a8efc0; }
+  #redeem[data-theme=grok] .cinfo.bad { color:#ffda9e; }
 
   /* ---------- How it works / what you need ---------- */
   .how { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:14px; }
@@ -722,7 +731,7 @@
   @keyframes stcf { 0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0} }
   .st-pop, .st-shake { transform-origin:48px 46px; transform-box:view-box; }
   .st-orb, .st-sh { transform-origin:48px 46px; }
-  #viewRedeem.proc .logorow .lp { opacity:.5; cursor:not-allowed; }
+  #viewRedeem.proc .logorow .lp:not(:disabled) { opacity:.5; cursor:not-allowed; }
   /* theme-safe colours for the guide steps (dark Grok theme etc.) */
   .cg-steps li::before { background:var(--blue); color:var(--white,#fff); }
   .cg-steps .copyrow, .cguide > .copyrow { background:var(--ice); border-color:var(--line); }
@@ -807,7 +816,14 @@
 #redeemCategories .redeem-category-name { font-size:13px; }
 #redeemCategories .redeem-category-country { margin:0; font-size:12px; }
 .redeem-selected-category { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; color:var(--blue); }
-#redeem .redeem-selected-category button, #redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
+#redeem[data-theme=chatgpt] #redeemChangeCategory {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; min-height:44px;
+  margin:0; padding:8px 14px; border:1px solid #195740; border-radius:12px; font-size:14px; line-height:1.35;
+}
+#redeemChangeCategory svg { width:16px; height:16px; flex:none; }
+#redeem[data-theme=chatgpt] #redeemChangeCategory:hover { --btn-top:#195740; --btn-bot:#195740; }
+#redeemChangeCategory:focus-visible { outline:2px solid var(--mint-accent); outline-offset:3px; }
+#redeem .redeem-category-switch { width:auto; margin:0; padding:8px 12px; font-size:12px; }
 #redeem .redeem-category-switch { margin-top:8px; }
 @media (max-width:360px) {
   :is(#redeem,#products) .redeem-category { gap:7px; padding-inline:8px; }
@@ -914,6 +930,8 @@
 .billing-lookup .pair-check{width:100%;margin:19px 0 8px;padding:12px 17px;border-radius:12px;font-size:13px;line-height:1.8;font-weight:650;--btn-top:#659ae2;--btn-bot:#346fc0;--btn-edge:#26579b;box-shadow:0 3px 0 #26579b,0 8px 16px #28559115,inset 0 1px 0 #b8d5fc}
 #pairFeedback{font-size:12px;line-height:1.9;margin:9px 0;color:#6682a7;overflow-wrap:anywhere}#pairFeedback:empty{display:none}#pairFeedback[data-error=true]{color:#a7544a}.billing-readonly{display:flex;align-items:flex-start;gap:7px;margin:18px 0 0;padding-top:15px;border-top:1px solid #dce6f4;font-size:10px;line-height:1.9;color:#8193ac}.billing-readonly>span:first-child{flex:none}.billing-readonly svg{width:13px;height:13px;margin-top:2px}
 .billing-summary .billing-panel-heading{margin-bottom:18px}.billing-product{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #dce7f6;border-radius:13px;background:#ffffff94;margin-bottom:18px}.billing-product-icon{width:35px;height:35px;border-radius:11px}.billing-product-icon svg{width:18px;height:18px}.billing-product>div{min-width:0}.billing-product p{font-size:9px;line-height:1.7;color:#8195b1;margin:0 0 3px}.billing-product h3{font-size:18px;font-weight:650;line-height:1.5;letter-spacing:-.02em;color:#304f79;margin:0;overflow-wrap:anywhere}
+.billing-product-icon img{width:25px;height:25px;object-fit:contain;border-radius:5px}
+.billing-product-icon:has(img:not([hidden])) svg{display:none}
 .billing-fields{display:grid;gap:0;margin:0}.billing-fields>div{padding:14px 0;border-bottom:1px solid #dce6f3}.billing-fields>div:first-child{padding-top:0}.billing-fields dt{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.85;color:#788faa}.billing-fields dt>span:first-child{flex:none;line-height:1}.billing-fields dt svg{width:13px;height:13px;margin-top:3px}.billing-fields dd{font-size:18px;line-height:1.5;font-weight:650;color:#315a8d;margin:6px 0 0 21px;overflow-wrap:anywhere}#pairPublicState{font-size:13px;font-weight:550}#pairStatusResult[data-preview=true] .billing-fields dd,#pairStatusResult[data-preview=true] .billing-product h3{color:#a7b6cc}.billing-preview-hint{font-size:11px;line-height:1.9;color:#7991af;margin:16px 0 0}.billing-zone{font-size:10px;line-height:1.9;color:#8b9db6;margin:14px 0 0}.billing-summary[aria-busy=true] .billing-fields{opacity:.55}
 [hidden]{display:none!important}
 @media(max-width:1170px){.nav .nav-in{flex-wrap:wrap;gap:7px 12px;padding-top:9px;padding-bottom:6px}.nav .brand{order:0}.nav .lang{order:1;margin-left:auto}.nav .links{order:2;width:100%;justify-content:center;margin:0}.nav .links a{padding:7px 9px;font-size:13px}.nav .nav-icon{width:28px;height:28px}}
@@ -1068,8 +1086,8 @@
     <div class="nd">
       <div class="nd-c n-gpt"><span class="lg"><img src="logos/chatgpt.png" alt=""></span><div><b>ChatGPT</b><p data-i="n_chatgpt"></p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="nd-c n-cl"><span class="lg"><img src="logos/claude.png" alt=""></span><div><b>Claude</b><p data-i="n_claude"></p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="nd-c n-gk"><span class="lg"><img src="logos/grok.png" alt=""></span><div><b>Grok</b><p data-i="n_grok"></p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="nd-c n-x"><span class="lg dark"><img src="logos/x.jpg" alt=""></span><div><b>X (Twitter)</b><p data-i="n_x"></p></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="nd-c n-gk service-locked"><span class="lg"><img src="logos/grok.png" alt=""></span><div><b>Grok</b><p><span aria-hidden="true">🔒</span> <span data-i="serviceLocked"></span></p></div></div>
+      <div class="nd-c n-x service-locked"><span class="lg dark"><img src="logos/x.jpg" alt=""></span><div><b>X (Twitter)</b><p><span aria-hidden="true">🔒</span> <span data-i="serviceLocked"></span></p></div></div>
     </div>
   </section>
 
@@ -1155,7 +1173,7 @@
         </section>
         <section class="billing-summary" id="pairStatusResult" data-preview="true" aria-labelledby="billingResultTitle" aria-live="polite" aria-busy="false">
           <div class="billing-panel-heading"><span class="billing-small-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></span><h2 id="billingResultTitle"></h2><span class="billing-preview-badge" id="billingPreviewBadge" data-i="billingPreviewBadge"></span></div>
-          <div class="billing-product"><span class="billing-product-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v9M7 5.8l9 5"/></svg></span><div><p data-i="billingProductLabel"></p><h3 id="pairPublicProduct">—</h3></div></div>
+          <div class="billing-product"><span class="billing-product-icon" id="billingProductIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5v9l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v9M7 5.8l9 5"/></svg><img src="logos/chatgpt.png" data-billing-brand="chatgpt" alt="" hidden><img src="logos/claude.png" data-billing-brand="claude" alt="" hidden></span><div><p data-i="billingProductLabel"></p><h3 id="pairPublicProduct">—</h3></div></div>
           <dl class="billing-fields"><div><dt><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><span data-i="billingStatusLabel"></span></dt><dd id="pairPublicState">—</dd></div><div><dt><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16m-11 4h2m3 0h2m-7 3h2"/></svg></span><span data-i="psStart"></span></dt><dd id="pairPublicStart">—</dd></div><div><dt><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span data-i="psLeft"></span></dt><dd id="pairPublicLeft">—</dd></div></dl>
           <p class="billing-preview-hint" id="billingPreviewHint" data-i="billingPreviewHint"></p>
           <p class="billing-zone" data-i="psZone"></p>
@@ -1212,12 +1230,12 @@
 
   <div id="viewRedeem" class="hidden">
     <a class="back" href="#" data-back>&larr; <span data-i="back"></span></a>
-    <div class="logorow" role="tablist">
+    <div class="logorow">
       <button type="button" class="lp" data-p="chatgpt"><img src="logos/chatgpt.png" alt=""><span>ChatGPT</span></button>
       <button type="button" class="lp" data-p="claude"><img src="logos/claude.png" alt=""><span>Claude</span></button>
-      <button type="button" class="lp" data-p="grok"><img src="logos/grok.png" alt=""><span>Grok</span></button>
+      <button type="button" class="lp" data-p="grok" disabled><img src="logos/grok.png" alt=""><span>Grok</span><span class="lock-icon" aria-hidden="true">🔒</span><span class="lock-label" data-i="serviceLocked"></span></button>
       <button type="button" class="lp" data-p="gemini"><img src="logos/gemini.png" alt="" data-logo-fallback="gemini"><span>Gemini</span></button>
-      <button type="button" class="lp" data-p="x"><img src="logos/x.jpg" alt=""><span>X</span></button>
+      <button type="button" class="lp" data-p="x" disabled><img src="logos/x.jpg" alt=""><span>X</span><span class="lock-icon" aria-hidden="true">🔒</span><span class="lock-label" data-i="serviceLocked"></span></button>
     </div>
     <div class="feats">
       <div class="ft"><span class="i3d" style="--d:0.0s"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ftb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a3"/><stop offset=".5" stop-color="#ffc233"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><ellipse cx="24" cy="44" rx="11" ry="2.5" fill="#0f2547" opacity=".18"/>
@@ -1260,7 +1278,7 @@
     <!-- Step 1 -->
     <div id="s1">
       <section id="redeemCategories" aria-labelledby="redeemCategoryTitle">
-        <h2 id="redeemCategoryTitle" data-i="redeemCategoryTitle"></h2>
+        <h2 id="redeemCategoryTitle" data-i="redeemCategoryTitle" tabindex="-1"></h2>
         <section class="redeem-category-group" aria-labelledby="redeemPlusTitle">
           <h3 class="redeem-category-title" id="redeemPlusTitle">PLUS</h3>
           <div class="redeem-category-grid">
@@ -1298,7 +1316,7 @@
       <div id="redeemKeyEntry" hidden>
         <div id="redeemSelectedCategory" class="redeem-selected-category" hidden>
           <strong id="redeemCategoryLabel"></strong>
-          <button type="button" class="ghost" id="redeemChangeCategory" data-i="redeemCategoryChange"></button>
+          <button type="button" id="redeemChangeCategory" aria-controls="redeemCategories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg><span data-i="redeemCategoryChange"></span></button>
         </div>
         <h2 data-i="s1t"></h2>
         <p class="hint" style="margin:0 0 12px" data-i="s1h"></p>
@@ -1488,7 +1506,8 @@ const T = {
     q4:'What if my connection drops during activation?',
     a4:'Activation can take 1 to 4 minutes. Do not log out while it runs. If your connection drops, message support on Telegram @angsthtun.',
     q5:'What can I redeem here?',
-    a5:'ChatGPT, Claude, Grok and X. Each key only works for the product it was bought for. Perplexity is coming soon.',
+    a5:'ChatGPT and Claude keys can be redeemed. Grok and X redemption are currently unavailable. Each key works with its own product. Perplexity is coming soon.',
+    serviceLocked:'Locked',
     q6:'How long is my key valid after I buy it?',
     a6:'Bought keys are held for 1 day only. Please activate within 1 day. If the key expires because it was not activated, no refund is possible.',
     copy:'Copy',
@@ -1649,7 +1668,8 @@ const T = {
     q4:'Activation လုပ်နေစဉ် လိုင်းပြတ်သွားရင် ဘာလုပ်ရမလဲ။',
     a4:'Activation ကို ၁ မိနစ်ကနေ ၄ မိနစ်အထိ ကြာနိုင်ပါတယ်။ လုပ်နေစဉ် Logout မလုပ်ပါနဲ့။ လိုင်းပြတ်သွားရင် Support Telegram @angsthtun ကို အကြောင်းကြားပါ။',
     q5:'ဒီမှာ ဘာတွေ Redeem လုပ်လို့ရလဲ။',
-    a5:'ChatGPT၊ Claude၊ Grok နဲ့ X ကို လုပ်လို့ရပါတယ်။ Key တစ်ခုချင်းက ဝယ်ထားတဲ့ Product အတွက်ပဲ သုံးလို့ရပါတယ်။ Perplexity ကို မကြာခင် ထပ်ထည့်မယ်။',
+    a5:'ChatGPT နဲ့ Claude Key တွေ Redeem လုပ်လို့ရပါတယ်။ Grok နဲ့ X ကို လောလောဆယ် ပိတ်ထားပါတယ်။ Key တစ်ခုချင်းစီကို ဝယ်ထားတဲ့ Product အတွက် သုံးပါ။ Perplexity ကို မကြာခင် ထပ်ထည့်မယ်။',
+    serviceLocked:'ပိတ်ထား',
     q6:'ဝယ်ထားတဲ့ Key ကို ဘယ်လောက်ထိ ထိန်းသိမ်းပေးလဲ။',
     a6:'ဝယ်ထားတဲ့ Key တွေကို ၁ ရက်ပဲ Hold ပေးထားပါတယ်။ ၁ ရက်အတွင်း Activation လုပ်ပေးပါ။ မလုပ်မိလို့ Key ပျက်သွားရင် ပြန်အမ်းငွေ မရနိုင်ပါ။',
     copy:'ကူးမယ်',
@@ -1810,7 +1830,8 @@ const T = {
     q4:'ถ้าอินเทอร์เน็ตหลุดระหว่างเปิดใช้งานต้องทำอย่างไร',
     a4:'การเปิดใช้งานใช้เวลา 1 ถึง 4 นาที ห้ามออกจากระบบระหว่างดำเนินการ หากการเชื่อมต่อหลุด กรุณาแจ้งฝ่ายสนับสนุนทาง Telegram @angsthtun',
     q5:'แลกอะไรได้บ้างที่นี่',
-    a5:'ChatGPT, Claude, Grok และ X คีย์แต่ละอันใช้ได้เฉพาะผลิตภัณฑ์ที่ซื้อมาเท่านั้น Perplexity เร็วๆ นี้',
+    a5:'แลกคีย์ ChatGPT และ Claude ได้ ตอนนี้ยังไม่เปิดให้แลกคีย์ Grok และ X คีย์แต่ละอันใช้กับผลิตภัณฑ์ที่ระบุไว้ Perplexity เร็วๆ นี้',
+    serviceLocked:'ล็อกอยู่',
     q6:'คีย์ที่ซื้อไว้เก็บรักษาไว้ได้นานเท่าไร',
     a6:'คีย์ที่ซื้อจะเก็บไว้ให้เพียง 1 วัน กรุณาเปิดใช้งานภายใน 1 วัน หากคีย์หมดอายุเพราะไม่ได้เปิดใช้งาน จะไม่สามารถขอคืนเงินได้',
     copy:'คัดลอก',
@@ -1971,7 +1992,8 @@ const T = {
     q4:'Was, wenn die Verbindung während der Aktivierung abbricht?',
     a4:'Die Aktivierung kann 1 bis 4 Minuten dauern. Melde dich währenddessen nicht ab. Bricht die Verbindung ab, schreibe dem Support auf Telegram @angsthtun.',
     q5:'Was kann ich hier einlösen?',
-    a5:'ChatGPT, Claude, Grok und X. Jeder Schlüssel funktioniert nur für das Produkt, für das er gekauft wurde. Perplexity folgt bald.',
+    a5:'Schlüssel für ChatGPT und Claude können eingelöst werden. Grok und X sind derzeit nicht verfügbar. Jeder Schlüssel gilt für das zugehörige Produkt. Perplexity folgt bald.',
+    serviceLocked:'Gesperrt',
     q6:'Wie lange ist mein gekaufter Schlüssel gültig?',
     a6:'Gekaufte Schlüssel werden nur 1 Tag reserviert. Bitte aktiviere innerhalb von 1 Tag. Verfällt der Schlüssel, weil er nicht aktiviert wurde, ist keine Rückerstattung möglich.',
     copy:'Kopieren',
@@ -2132,7 +2154,8 @@ const T = {
     q4:'Et si la connexion coupe pendant l’activation ?',
     a4:'L’activation peut prendre de 1 à 4 minutes. Ne vous déconnectez pas pendant ce temps. Si la connexion coupe, prévenez le support sur Telegram @angsthtun.',
     q5:'Que puis-je échanger ici ?',
-    a5:'ChatGPT, Claude, Grok et X. Chaque clé ne fonctionne que pour le produit acheté. Perplexity arrive bientôt.',
+    a5:'Vous pouvez utiliser les clés ChatGPT et Claude. L’activation de Grok et X est actuellement indisponible. Chaque clé est propre à son produit. Perplexity arrive bientôt.',
+    serviceLocked:'Verrouillé',
     q6:'Combien de temps ma clé achetée est-elle valable ?',
     a6:'Les clés achetées sont conservées 1 jour seulement. Activez-la dans ce délai. Si la clé expire faute d’activation, aucun remboursement n’est possible.',
     copy:'Copier',
@@ -2293,7 +2316,8 @@ const T = {
     q4:'アクティベーション中に接続が切れたら?',
     a4:'アクティベーションには1〜4分かかることがあります。処理中はログアウトしないでください。接続が切れた場合は、Telegram @angsthtun のサポートまでご連絡ください。',
     q5:'ここで何を引き換えられますか?',
-    a5:'ChatGPT、Claude、Grok、X。キーは購入した商品にのみ使えます。Perplexityは近日対応予定です。',
+    a5:'ChatGPT と Claude のキーを利用できます。Grok と X は現在利用できません。キーは購入した商品に対応します。Perplexity は近日対応予定です。',
+    serviceLocked:'ロック中',
     q6:'購入したキーはいつまで有効ですか?',
     a6:'購入したキーの保管期間は1日のみです。1日以内にアクティベーションしてください。未実施でキーが無効になった場合は返金できません。',
     copy:'コピー',
@@ -2454,7 +2478,8 @@ const T = {
     q4:'활성화 중 연결이 끊기면 어떻게 하나요?',
     a4:'활성화에는 1~4분이 걸릴 수 있습니다. 진행 중에는 로그아웃하지 마세요. 연결이 끊기면 Telegram @angsthtun 지원팀에 알려주세요.',
     q5:'여기서 무엇을 교환할 수 있나요?',
-    a5:'ChatGPT, Claude, Grok, X. 키는 구매한 상품에만 사용할 수 있습니다. Perplexity는 곧 지원됩니다.',
+    a5:'ChatGPT와 Claude 키를 사용할 수 있습니다. Grok과 X는 현재 사용할 수 없습니다. 키는 구매한 상품에 사용하세요. Perplexity는 곧 지원됩니다.',
+    serviceLocked:'잠김',
     q6:'구매한 키는 얼마나 보관되나요?',
     a6:'구매한 키는 1일만 보관됩니다. 1일 이내에 활성화해 주세요. 활성화하지 않아 키가 만료되면 환불이 불가능합니다.',
     copy:'복사',
@@ -3005,6 +3030,7 @@ function renderDurations() {
 })();
 
 const PRODUCTS = { chatgpt:{ type:'area' }, claude:{ type:'input' }, grok:{ type:'area' }, x:{ type:'input' } };
+const LOCKED_REDEEM_SERVICES = new Set(['grok', 'x']);
 let state = { code:'', platform:'chatgpt', productName:'', provider:'c1', session:null };
 let pollTimer = null;
 const REDEEM_CATEGORIES = new Map([
@@ -3054,7 +3080,10 @@ function selectRedeemCategory(category) {
   clearRedeemCategoryFeedback();
   syncRedeemCategory();
   if (category) $('code').focus();
-  else $('redeemCategoryTitle').scrollIntoView({ block:'nearest' });
+  else {
+    $('redeemCategoryTitle').focus({ preventScroll:true });
+    $('redeemCategoryTitle').scrollIntoView({ block:'nearest' });
+  }
 }
 
 document.querySelectorAll('[data-redeem-category]').forEach(button => {
@@ -3253,7 +3282,7 @@ $('btnCheck').onclick = async () => {
     if (st === 2) return showK(m, 'err', 'expired');
     if (st === 3) return await c3Check(code, m);          // not a channel-1 key: try Plus Channel-1
     const p = PRODUCTS[d.platform];
-    if (!p) return showK(m, 'err', 'unsup');
+    if (!p || LOCKED_REDEEM_SERVICES.has(d.platform)) return showK(m, 'err', 'unsup');
     state = { code, platform: d.platform, productName: d.productName || '', provider:'c1', session:null };
     fillProduct();
     openStep2(p);
@@ -3298,6 +3327,7 @@ function buildCredential() {
 $('btnRedeem').onclick = async () => {
   if (state.provider === 'pair') return;            // handled by the clone-key code below
   const m = $('m2');
+  if (LOCKED_REDEEM_SERVICES.has(state.platform)) return showK(m, 'err', 'unsup');
   if (state.provider === 'c2') return c2Submit(m);
   if (state.provider === 'c3') return c3Submit(m);
   let credential;
@@ -3369,7 +3399,7 @@ if (DEMO) {
   const SAMPLE = { chatgpt:'{"accessToken":"demo.fake.token","user":{"id":"demo","email":"demo@example.invalid"},"account":{"id":"demo-account"}}', claude:'123e4567-e89b-42d3-a456-426614174000', grok:'123e4567-e89b-42d3-a456-426614174000', x:'123e4567-e89b-42d3-a456-426614174000' };
   const bar = document.createElement('div');
   bar.style.cssText = 'margin:12px 0;padding:12px 14px;border:2px dashed #f59e0b;background:#fffbeb;color:#92400e;border-radius:14px;font-size:14px;line-height:1.6';
-  bar.innerHTML = '<b>🧪 DEMO MODE · စမ်းသပ်ရန်သာ</b><br>Fake keys: <code>DEMO-GPT</code> · <code>DEMO-CLAUDE</code> · <code>DEMO-GROK</code> · <code>DEMO-X</code> · <code>DEMO-FAIL</code> (failure) · <code>DEMO-USED</code> · Pair: <code>karina-demo0001</code><br>Supplier ဆီ ဘာမှ မပို့ပါ။ <button type="button" id="demoFill" style="width:auto;margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #f59e0b;background:#fff;color:#92400e;font-weight:700;cursor:pointer">Fill sample credential</button>';
+  bar.innerHTML = '<b>🧪 DEMO MODE · စမ်းသပ်ရန်သာ</b><br>Fake keys: <code>DEMO-GPT</code> · <code>DEMO-CLAUDE</code> · <code>DEMO-FAIL</code> (failure) · <code>DEMO-USED</code> · Pair: <code>karina-demo0001</code><br>Supplier ဆီ ဘာမှ မပို့ပါ။ <button type="button" id="demoFill" style="width:auto;margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #f59e0b;background:#fff;color:#92400e;font-weight:700;cursor:pointer">Fill sample credential</button>';
   $('redeem').insertBefore(bar, $('redeem').firstChild);
   $('demoFill').onclick = () => { const v = SAMPLE[state.platform]; if (!v) return; const el = credEl(); el.value = v; updInfo(); };
 }
@@ -3603,6 +3633,10 @@ function renderPairStatus() {
   $('billingResultTitle').textContent = t(preview ? 'billingPreviewTitle' : 'psTitle');
   $('billingPreviewBadge').hidden = !preview;
   $('billingPreviewHint').hidden = !preview;
+  const brand = /\b(chat\s*gpt|claude)\b/i.exec(pairPublicData?.productName || '')?.[1].toLowerCase().replace(/\s+/g, '');
+  for (const image of $('billingProductIcon').querySelectorAll('[data-billing-brand]')) {
+    image.hidden = image.dataset.billingBrand !== brand;
+  }
   if (preview) {
     ['pairPublicProduct','pairPublicState','pairPublicStart','pairPublicLeft'].forEach(id => { $(id).textContent = '—'; });
     return;
@@ -4036,7 +4070,7 @@ function backToStep1() {                                   // leave step 2/3 and
   setStep(1); syncLock();
 }
 redeemServiceTabs.forEach(btn => btn.addEventListener('click', () => {
-  if (pairSending || $('btnCheck').disabled) return;
+  if (btn.disabled || pairSending || $('btnCheck').disabled) return;
   if (!$('s3').classList.contains('hidden') && $('btnReset').classList.contains('hidden')) return;   // activation running: do not interrupt
   const p = btn.dataset.p, wasStep1 = !$('s1').classList.contains('hidden');
   if (wasStep1 && state.platform === p) return;
