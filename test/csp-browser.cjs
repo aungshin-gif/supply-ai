@@ -24,7 +24,9 @@ const root = path.resolve(__dirname, '..');
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
         apiCalls++;
-        return route.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { productName: 'ChatGPT Plus', status: 'used', startDate: null, leftDays: null } }) });
+        const { cloneKey } = route.request().postDataJSON();
+        const productName = { 'karina-ABCDEFGH':'ChatGPT Plus', 'karina-CLAUDE01':'Claude Pro', 'karina-OTHER001':'Other Product' }[cloneKey];
+        return route.fulfill({ headers, json:{ ok:true, data:{ productName, status:'used', startDate:'2026-12-03', leftDays:23 } } });
       }
       if (url.origin === 'https://relay.gamepayactivate.com' && url.pathname === '/api/v2/check') {
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
@@ -33,6 +35,13 @@ const root = path.resolve(__dirname, '..');
         const category = ({ 'karina-PLUSUS01':'plus-us', 'karina-GOKEY001':'go', 'karina-OLDKEY01':undefined })[cloneKey];
         return route.fulfill({ headers, json:{ ok:true, data:{ state:'ok', status:'ready', credentialKind:'chatgpt_session',
           productName:category === 'go' ? 'ChatGPT Go' : 'ChatGPT Plus', category } } });
+      }
+      if (url.origin === 'https://redeem.gamepayhub.shop' && url.pathname === '/api/v1/check') {
+        const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status:204, headers });
+        const { code } = route.request().postDataJSON();
+        const platform = { 'LOCKED-GROK':'grok', 'LOCKED-X':'x' }[code];
+        return route.fulfill({ headers, json:{ code:0, data:{ status:0, platform } } });
       }
       if (url.hostname === 'www.youtube-nocookie.com') { youtubeCalls++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mock video</title>' }); }
       forbiddenCalls++; return route.abort();
@@ -63,8 +72,21 @@ const root = path.resolve(__dirname, '..');
     await page.waitForFunction(() => document.querySelector('#pairClone').value === 'karina-ABCDEFGH');
     await page.locator('#pairStatusCheck').click();
     await page.waitForFunction(() => document.querySelector('#pairPublicProduct').textContent === 'ChatGPT Plus');
-    assert.equal(apiCalls, 1);
-    console.log('PASS: Paste and allowed mock relay status lookup');
+    const billingLogo = page.locator('#billingProductIcon img:visible');
+    await page.waitForFunction(() => document.querySelector('#billingProductIcon img:not([hidden])')?.naturalWidth > 0);
+    assert.equal(await billingLogo.getAttribute('src'), 'logos/chatgpt.png');
+    assert.match(await page.locator('#pairPublicLeft').textContent(), /23/);
+    for (const [code, product] of [['CLAUDE01', 'Claude Pro'], ['OTHER001', 'Other Product']]) {
+      await page.locator('#pairClone').fill(`karina-${code}`);
+      assert.equal(await billingLogo.count(), 0);
+      assert(await page.locator('#billingProductIcon svg').isVisible());
+      await page.locator('#pairStatusCheck').click();
+      await page.waitForFunction(name => document.querySelector('#pairPublicProduct').textContent === name, product);
+      if (code === 'CLAUDE01') assert.equal(await billingLogo.getAttribute('src'), 'logos/claude.png');
+      else assert(await page.locator('#billingProductIcon svg').isVisible());
+    }
+    assert.equal(apiCalls, 3);
+    console.log('PASS: Paste, billing days and product logos from mock relay status');
     await page.setViewportSize({ width:320, height:844 });
     await page.goto(origin + '/#products');
     const productToggle = page.locator('#homeChatgptTitle');
@@ -134,7 +156,38 @@ const root = path.resolve(__dirname, '..');
     await page.evaluate(() => {
       window.redeemLogoNodes = [...document.querySelectorAll('#brandMark [data-brand-logo], #viewRedeem .logorow .lp img')];
     });
-    for (const service of ['x', 'grok', 'claude', 'chatgpt']) {
+    const changeCategory = page.getByRole('button', { name:'Change category' });
+    assert((await changeCategory.boundingBox()).height >= 44);
+    assert.equal(await changeCategory.evaluate(button => getComputedStyle(button).color), 'rgb(255, 255, 255)');
+    for (const service of ['grok', 'x']) {
+      const tab = page.locator(`#viewRedeem .lp[data-p="${service}"]`);
+      assert(await tab.isDisabled());
+      assert.equal(await tab.locator('.lock-label').textContent(), 'Locked');
+      assert((await tab.boundingBox()).x + (await tab.boundingBox()).width <= 320);
+      await tab.dispatchEvent('click');
+      assert.equal(await tab.getAttribute('aria-pressed'), 'false');
+      assert.deepEqual(await readRedeemColors(), initialColors);
+      await page.locator('#code').fill(`LOCKED-${service.toUpperCase()}`);
+      await page.locator('#btnCheck').click();
+      await page.waitForFunction(() => document.querySelector('#m1').textContent === 'This key type is not supported on this site.');
+      assert(!(await page.locator('#s2').isVisible()));
+    }
+    const grokTab = page.locator('#viewRedeem .lp[data-p="grok"]');
+    assert.deepEqual(await grokTab.evaluate(button => {
+      const style = getComputedStyle(button);
+      return [style.backgroundColor, style.color, style.opacity];
+    }), ['rgb(32, 34, 39)', 'rgb(255, 255, 255)', '1']);
+    assert.equal(await page.locator('#redeem').evaluate(panel => {
+      const before = panel.dataset.theme;
+      panel.dataset.theme = 'grok';
+      const color = getComputedStyle(panel.querySelector('#s1 h2')).color;
+      panel.dataset.theme = before;
+      return color;
+    }), 'rgb(245, 245, 245)');
+    await page.evaluate(() => { lang = 'my'; applyLang(); });
+    assert.equal(await grokTab.locator('.lock-label').textContent(), 'ပိတ်ထား');
+    await page.evaluate(() => { lang = 'en'; applyLang(); });
+    for (const service of ['claude', 'chatgpt']) {
       const tab = page.locator(`#viewRedeem .lp[data-p="${service}"]`);
       await tab.click();
       assert.equal(await tab.getAttribute('aria-pressed'), 'true');
@@ -144,11 +197,6 @@ const root = path.resolve(__dirname, '..');
       if (service === 'claude') {
         assert.equal(colors[0], 'rgb(251, 246, 238)');
         assert(colors[2].includes('rgb(207, 106, 69)'));
-      } else if (service === 'grok') {
-        assert(colors[1].includes('rgb(17, 19, 23)'));
-        assert(colors[2].includes('rgb(214, 214, 218)'));
-      } else if (service === 'x') {
-        assert(colors[2].includes('rgb(37, 99, 235)'));
       } else {
         assert.deepEqual(colors, initialColors);
       }
@@ -158,6 +206,7 @@ const root = path.resolve(__dirname, '..');
     assert.deepEqual(await readRedeemColors(), initialColors);
     await page.locator('#redeemChangeCategory').click();
     await page.locator('#redeemCategories').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'redeemCategoryTitle');
     await page.mouse.move(0, 0);
     const greenSurfaces = await categorySurfaces('#redeemCategories .redeem-category-group');
     for (const surface of greenSurfaces) {
