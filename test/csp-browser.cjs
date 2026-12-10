@@ -40,7 +40,7 @@ const root = path.resolve(__dirname, '..');
         const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status:204, headers });
         const { code } = route.request().postDataJSON();
-        const platform = { 'LOCKED-GROK':'grok', 'LOCKED-X':'x' }[code];
+        const platform = { 'LOCKED-GROK':'grok', 'LOCKED-GEMINI':'gemini', 'LOCKED-X':'x' }[code];
         return route.fulfill({ headers, json:{ code:0, data:{ status:0, platform } } });
       }
       if (url.hostname === 'www.youtube-nocookie.com') { youtubeCalls++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Mock video</title>' }); }
@@ -159,10 +159,11 @@ const root = path.resolve(__dirname, '..');
     const changeCategory = page.getByRole('button', { name:'Change category' });
     assert((await changeCategory.boundingBox()).height >= 44);
     assert.equal(await changeCategory.evaluate(button => getComputedStyle(button).color), 'rgb(255, 255, 255)');
-    for (const service of ['grok', 'x']) {
+    for (const service of ['grok', 'gemini', 'x']) {
       const tab = page.locator(`#viewRedeem .lp[data-p="${service}"]`);
       assert(await tab.isDisabled());
       assert.equal(await tab.locator('.lock-label').textContent(), 'Locked');
+      assert.equal(await tab.locator('.lock-label').evaluate(label => getComputedStyle(label).backgroundColor), 'rgb(228, 241, 255)');
       assert((await tab.boundingBox()).x + (await tab.boundingBox()).width <= 320);
       await tab.dispatchEvent('click');
       assert.equal(await tab.getAttribute('aria-pressed'), 'false');
@@ -260,6 +261,55 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await tutorialTab.evaluate(tab => getComputedStyle(tab).outlineColor), 'rgb(36, 116, 90)');
     await page.goto(origin + '/#billing');
     console.log('PASS: category gating, Plus mismatch recovery, both Go cards and older relay compatibility');
+
+    await page.goto(origin + '/#pricing');
+    await page.evaluate(() => { lang = 'en'; applyLang(); });
+    const cards = page.locator('#pricingPlans .pricing-plan');
+    const prices = cards.locator('.pricing-plan-price');
+    assert.deepEqual(await cards.locator('h3').allTextContents(), [
+      'ChatGPT Plus', 'ChatGPT Plus', 'ChatGPT Go', 'ChatGPT Go', 'ChatGPT Pro 100', 'ChatGPT Pro 200', 'ChatGPT Pro 500'
+    ]);
+    assert.deepEqual(await cards.locator('[data-duration-months]').allTextContents(), Array(7).fill('1 Month'));
+    assert.deepEqual(await prices.allTextContents(), ['$16.60', '$18.50', '$4.60', '$4.80', '$90.00', '$150.00', '$430.00']);
+    for (const [code, firstPrice] of [['EUR','€15.29'], ['GBP','£12.76'], ['MMK','MMK 87,980'], ['THB','THB 562.24'], ['CNY','CN¥110.76'], ['USD','$16.60']]) {
+      await page.locator('#pricingCurrencies label', { hasText:code }).click();
+      assert(await page.getByRole('radio', { name:code, exact:true }).isChecked());
+      assert.equal(await prices.first().textContent(), firstPrice);
+    }
+    await page.locator('#pricingCurrencies label', { hasText:'MMK' }).click();
+    assert.match(await page.locator('#pricingRate').textContent(), /1 USD = 5,300 MMK/);
+    assert.deepEqual(await prices.allTextContents(), ['87,980','98,050','24,380','25,440','477,000','795,000','2,279,000'].map(amount => 'MMK '+amount));
+    await page.reload();
+    assert(await page.getByRole('radio', { name:'MMK', exact:true }).isChecked());
+    for (const locale of ['my', 'en', 'th', 'de', 'fr', 'ja', 'ko']) {
+      await page.evaluate(value => { lang = value; applyLang(); }, locale);
+      for (const width of [320, 768]) {
+        await page.setViewportSize({ width, height:900 });
+        assert(await page.locator('#viewPricing').evaluate(panel =>
+          [...panel.querySelectorAll('.pricing-plan, .pricing-plan-price, .pricing-currency-grid label')].every(el => {
+            const box = el.getBoundingClientRect();
+            return box.left >= 0 && box.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
+          })));
+      }
+    }
+    console.log('PASS: 7 plans, 6 instant currencies, saved preference, and responsive pricing in 7 languages');
+
+    await page.goto(origin + '/#faq');
+    await page.evaluate(() => { lang = 'en'; applyLang(); });
+    const lockedFaq = page.locator('#faqLockedServices');
+    await lockedFaq.locator('summary').click();
+    assert(await lockedFaq.locator('p').isVisible());
+    assert.deepEqual(await lockedFaq.locator('li').allTextContents(), ['Grok', 'X', 'Gemini']);
+    await page.waitForFunction(() => [...document.querySelectorAll('#faqLockedServices img')]
+      .filter(img => img.complete && img.naturalWidth > 0).length === 3);
+    for (const locale of ['en', 'my', 'th', 'de', 'fr', 'ja', 'ko']) {
+      await page.evaluate(value => { lang = value; applyLang(); }, locale);
+      assert.match(await lockedFaq.locator('summary').textContent(), /Grok.*X.*Gemini/);
+      assert.match(await lockedFaq.locator('p').textContent(), /Volume One[\s\S]+Grokbot[\s\S]+Cursor[\s\S]+Volume Two/);
+    }
+    console.log('PASS: locked-services FAQ, three logos, and Volume One/Two copy in 7 languages');
+    await page.goto(origin + '/#billing');
+
     await page.evaluate(() => {
       const normal = document.createElement('img'); normal.id = 'missing-normal-logo'; normal.src = '/logos/no-such-normal.png'; document.body.append(normal);
       const gemini = document.createElement('img'); gemini.dataset.logoFallback = 'gemini'; gemini.src = '/logos/no-such-gemini.png';
