@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W7R08UUTKFbep5+3b9hiVziHj1eKWVVaCcrkNXiEPLY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ql8VTirJPUiCUfziPgfhcmNP+kLZRpVlZcyBbeBUT4I='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -636,6 +636,11 @@
 
   /* ---- redeem flow polish: guide, paste, status graphics, token ticket ---- */
   .cguide { margin:0 0 14px; }
+  .uid-guide { margin:0 0 15px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--ice); }
+  .uid-guide ol { margin:7px 0; padding-inline-start:20px; }
+  .uid-guide li { margin:4px 0; }
+  .uid-guide a, .uid-guide code { color:var(--blue); font-weight:750; overflow-wrap:anywhere; }
+  .uid-guide p { margin:8px 0 0; font-size:13px; color:var(--mute); }
   .cg-steps { margin:0; padding:0; list-style:none; counter-reset:cg; display:grid; gap:9px; }
   .cg-steps li { counter-increment:cg; position:relative; padding:10px 12px 10px 46px; background:var(--ice); border:1px solid var(--line); border-radius:14px; font-size:14.5px; line-height:1.55; color:var(--ink); }
   .cg-steps li::before { content:counter(cg); position:absolute; left:10px; top:9px; width:26px; height:26px; border-radius:50%; background:var(--blue); color:#fff; font-weight:800; display:grid; place-items:center; font-size:14px; }
@@ -1310,8 +1315,9 @@
           <strong id="redeemCategoryLabel"></strong>
           <button type="button" id="redeemChangeCategory" aria-controls="redeemCategories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg><span data-i="redeemCategoryChange"></span></button>
         </div>
-        <h2 data-i="s1t"></h2>
+        <h2 id="redeemKeyTitle" data-i="s1t" tabindex="-1"></h2>
         <p class="hint" style="margin:0 0 12px" data-i="s1h"></p>
+        <p id="plusUsUidHint" class="hint" data-i="uidNextStep" hidden></p>
         <label for="code" data-i="keyLabel"></label>
         <div class="pair-paste-row"><input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button type="button" class="ghost" data-pair-paste="code" data-i="paste"></button></div>
         <button id="btnCheck" data-i="check"></button>
@@ -1323,6 +1329,15 @@
     <!-- Step 2 -->
     <div id="s2" class="hidden">
       <p style="margin:0 0 14px"><span data-i="prod"></span> <span class="tag" id="prod"></span></p>
+      <section id="uidGuide" class="uid-guide" aria-labelledby="uidGuideTitle" hidden>
+        <strong id="uidGuideTitle" data-i="uidGuideTitle"></strong>
+        <ol>
+          <li><span data-i="uidOpenSession"></span> <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">chatgpt.com/api/auth/session</a></li>
+          <li><span data-i="uidFind"></span> <code>"account":{"id":"</code><br><span data-i="uidFindFallback"></span> <code>"planType"</code></li>
+          <li data-i="uidCopyOnly"></li>
+        </ol>
+        <p data-i="uidGmail"></p>
+      </section>
       <div id="credGuide" class="cguide hidden"></div>
       <div class="credhead"><label id="credLabel"></label><button type="button" id="btnPaste" class="pastebtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.500"/><path d="M9 4h6v3H9z"/></svg><span data-i="paste"></span></button></div>
       <input id="credInput" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -1415,6 +1430,17 @@ document.querySelectorAll('img').forEach(image => {
 /*T-START*/
 const T = {
   en: {
+    uidNextStep:"Next step: ChatGPT Account ID (UID).",
+    uidLabel:"ChatGPT Account ID (UID)",
+    uidGuideTitle:"Find your Account ID (UID)",
+    uidOpenSession:"In the browser where you’re signed in to ChatGPT, open",
+    uidFind:"In Chrome, choose ⋮ → Find in page. On a computer, press Ctrl+F or ⌘+F. Search for:",
+    uidFindFallback:"If Chrome formats the JSON, search for:",
+    uidCopyOnly:"Copy only the 36-character ID in the account section, just before planType. Leave out the quotes, user.id (starts with user-), and the full session JSON.",
+    uidGmail:"For Gmail accounts, the supplier requires UID to apply the subscription.",
+    uidReady:"Account ID format is valid.",
+    uidConsent:"I agree to send this Account ID to activate this subscription.",
+    uidUnavailable:"Plus USA UID redemption is temporarily unavailable. Contact support.",
     heroSub:'Redeem AI subscriptions with a single key. No login needed.',
     nav_home:'Home', nav_guide:'Guide',
     gdStep:'Step', gdSoon:'Video coming soon', gdWatch:'Watch video',
@@ -1579,6 +1605,17 @@ const T = {
     f_unknown:'The activation did not complete. Please contact the seller.'
   },
   my: {
+    uidNextStep:"နောက်တစ်ဆင့်မှာ ChatGPT Account ID (UID) ထည့်ရပါမယ်။",
+    uidLabel:"ChatGPT Account ID (UID)",
+    uidGuideTitle:"Account ID (UID) ရှာနည်း",
+    uidOpenSession:"ChatGPT ဝင်ထားတဲ့ browser မှာ ဒီလင့်ခ်ကို ဖွင့်ပါ။",
+    uidFind:"Chrome မှာ ⋮ → Find in page ကိုနှိပ်ပါ။ ကွန်ပျူတာမှာ Ctrl+F သို့မဟုတ် ⌘+F နှိပ်ပြီး ဒါကို ရိုက်ရှာပါ။",
+    uidFindFallback:"JSON ကို Chrome က စာကြောင်းခွဲပြရင် ဒါကို ရှာပါ။",
+    uidCopyOnly:"planType ရဲ့အပေါ်က account အပိုင်းထဲမှာပါတဲ့ ၃၆ လုံးရှည် ID ကိုပဲ Copy ကူးထည့်ပါ။ ကိုးကားအမှတ်၊ user- နဲ့စတဲ့ user.id နဲ့ Session JSON အပြည့်အစုံကို မထည့်ပါနဲ့။",
+    uidGmail:"Gmail account တွေအတွက် subscription ဝင်ဖို့ supplier က UID သုံးခိုင်းထားပါတယ်။",
+    uidReady:"Account ID ပုံစံ မှန်ပါတယ်။",
+    uidConsent:"Subscription ဖွင့်ဖို့ ဒီ Account ID ကို ပို့ရန် သဘောတူပါတယ်။",
+    uidUnavailable:"Plus USA UID နဲ့ Redeem လုပ်တာ လောလောဆယ် မရသေးပါ။ Support ကို ဆက်သွယ်ပါ။",
     heroSub:'AI subscription တွေကို Key တစ်ခုနဲ့ မြန်မြန်ဆန်ဆန် ဖြည့်ပါ။ Login မလိုပါ။',
     nav_home:'ပင်မ', nav_guide:'လမ်းညွှန်',
     gdStep:'အဆင့်', gdSoon:'ဗီဒီယို မကြာခင် လာမယ်', gdWatch:'ဗီဒီယိုကြည့်မယ်',
@@ -1743,6 +1780,17 @@ const T = {
     f_unknown:'ဖြည့်သွင်းမှု မပြီးမြောက်ပါ။ ရောင်းသူကို ဆက်သွယ်ပါ'
   },
   th: {
+    uidNextStep:"ขั้นต่อไป: Account ID (UID) ของ ChatGPT",
+    uidLabel:"ChatGPT Account ID (UID)",
+    uidGuideTitle:"วิธีหา Account ID (UID)",
+    uidOpenSession:"เปิดลิงก์นี้ในเบราว์เซอร์ที่เข้าสู่ระบบ ChatGPT อยู่",
+    uidFind:"ใน Chrome เลือก ⋮ → ค้นหาในหน้า บนคอมพิวเตอร์กด Ctrl+F หรือ ⌘+F แล้วค้นหา:",
+    uidFindFallback:"ถ้า Chrome จัดรูปแบบ JSON ให้ค้นหา:",
+    uidCopyOnly:"คัดลอกเฉพาะ ID 36 ตัวในส่วน account ก่อน planType โดยไม่รวมเครื่องหมายคำพูด, user.id ที่ขึ้นต้นด้วย user- หรือ JSON เซสชันทั้งหมด",
+    uidGmail:"สำหรับบัญชี Gmail ผู้ให้บริการกำหนดให้ใช้ UID เพื่อเปิดสมาชิก",
+    uidReady:"รูปแบบ Account ID ถูกต้อง",
+    uidConsent:"ฉันยินยอมให้ส่ง Account ID นี้เพื่อเปิดสมาชิก",
+    uidUnavailable:"การแลก Plus USA ด้วย UID ไม่พร้อมใช้งานชั่วคราว โปรดติดต่อฝ่ายสนับสนุน",
     heroSub:'เติมแพ็กเกจ AI ด้วยคีย์เพียงอันเดียว รวดเร็ว ไม่ต้องล็อกอิน',
     nav_home:'หน้าหลัก', nav_guide:'คู่มือ',
     gdStep:'ขั้นตอน', gdSoon:'วิดีโอเร็วๆ นี้', gdWatch:'ดูวิดีโอ',
@@ -1907,6 +1955,17 @@ const T = {
     f_unknown:'การเติมไม่เสร็จสมบูรณ์ กรุณาติดต่อผู้ขาย'
   },
   de: {
+    uidNextStep:"Nächster Schritt: ChatGPT-Account-ID (UID).",
+    uidLabel:"ChatGPT-Account-ID (UID)",
+    uidGuideTitle:"Account-ID (UID) finden",
+    uidOpenSession:"Öffne diesen Link im Browser, in dem du bei ChatGPT angemeldet bist.",
+    uidFind:"Wähle in Chrome ⋮ → Auf der Seite suchen. Drücke am Computer Strg+F oder ⌘+F und suche nach:",
+    uidFindFallback:"Wenn Chrome das JSON formatiert, suche nach:",
+    uidCopyOnly:"Kopiere nur die 36-stellige ID im Abschnitt account direkt vor planType. Lasse Anführungszeichen, die mit user- beginnende user.id und das vollständige Sitzungs-JSON weg.",
+    uidGmail:"Für Gmail-Konten verlangt der Anbieter die UID, um das Abo zu aktivieren.",
+    uidReady:"Das Format der Account-ID ist gültig.",
+    uidConsent:"Ich stimme zu, diese Account-ID zur Aktivierung des Abos zu senden.",
+    uidUnavailable:"Die Plus-USA-Einlösung per UID ist vorübergehend nicht verfügbar. Wende dich an den Support.",
     heroSub:'Löse KI-Abos mit nur einem Key ein. Kein Login nötig.',
     nav_home:'Start', nav_guide:'Anleitung',
     gdStep:'Schritt', gdSoon:'Video folgt bald', gdWatch:'Video ansehen',
@@ -2071,6 +2130,17 @@ const T = {
     f_unknown:'Die Aktivierung wurde nicht abgeschlossen. Bitte wende dich an den Verkäufer.'
   },
   fr: {
+    uidNextStep:"Étape suivante : ID de compte ChatGPT (UID).",
+    uidLabel:"ID de compte ChatGPT (UID)",
+    uidGuideTitle:"Trouver votre ID de compte (UID)",
+    uidOpenSession:"Ouvrez ce lien dans le navigateur où vous êtes connecté à ChatGPT.",
+    uidFind:"Dans Chrome, choisissez ⋮ → Rechercher sur la page. Sur ordinateur, pressez Ctrl+F ou ⌘+F puis recherchez :",
+    uidFindFallback:"Si Chrome met en forme le JSON, recherchez :",
+    uidCopyOnly:"Copiez uniquement l’ID de 36 caractères dans la section account, juste avant planType. Omettez les guillemets, le champ user.id commençant par user- et le JSON complet de session.",
+    uidGmail:"Pour les comptes Gmail, le fournisseur exige l’UID pour activer l’abonnement.",
+    uidReady:"Le format de l’ID de compte est valide.",
+    uidConsent:"J’accepte d’envoyer cet ID de compte pour activer cet abonnement.",
+    uidUnavailable:"L’activation de Plus USA par UID est temporairement indisponible. Contactez le support.",
     heroSub:'Activez vos abonnements IA avec une seule clé. Sans connexion.',
     nav_home:'Accueil', nav_guide:'Guide',
     gdStep:'Étape', gdSoon:'Vidéo bientôt disponible', gdWatch:'Voir la vidéo',
@@ -2235,6 +2305,17 @@ const T = {
     f_unknown:'L’activation n’a pas abouti. Veuillez contacter le vendeur.'
   },
   ja: {
+    uidNextStep:"次の手順：ChatGPT のアカウント ID（UID）。",
+    uidLabel:"ChatGPT のアカウント ID（UID）",
+    uidGuideTitle:"アカウント ID（UID）の探し方",
+    uidOpenSession:"ChatGPT にサインインしたブラウザで次のリンクを開きます。",
+    uidFind:"Chrome で ⋮ → ページ内検索を選びます。パソコンでは Ctrl+F または ⌘+F を押して検索します：",
+    uidFindFallback:"Chrome が JSON を整形して表示する場合は、こちらを検索します：",
+    uidCopyOnly:"planType の直前にある account 内の36文字の ID だけをコピーします。引用符、user- で始まる user.id、セッション JSON 全体は貼り付けないでください。",
+    uidGmail:"Gmail アカウントでは、サプライヤーはサブスクリプションを適用するために UID を要求しています。",
+    uidReady:"アカウント ID の形式は有効です。",
+    uidConsent:"このサブスクリプションの有効化のため、アカウント ID の送信に同意します。",
+    uidUnavailable:"Plus USA の UID 引き換えは一時的にご利用いただけません。サポートへお問い合わせください。",
     heroSub:'キー1つでAIサブスクをチャージ。ログイン不要です。',
     nav_home:'ホーム', nav_guide:'ガイド',
     gdStep:'ステップ', gdSoon:'動画は近日公開', gdWatch:'動画を見る',
@@ -2399,6 +2480,17 @@ const T = {
     f_unknown:'チャージが完了しませんでした。販売者にお問い合わせください。'
   },
   ko: {
+    uidNextStep:"다음 단계: ChatGPT 계정 ID(UID).",
+    uidLabel:"ChatGPT 계정 ID(UID)",
+    uidGuideTitle:"계정 ID(UID) 찾기",
+    uidOpenSession:"ChatGPT에 로그인한 브라우저에서 이 링크를 엽니다.",
+    uidFind:"Chrome에서 ⋮ → 페이지에서 찾기를 선택합니다. 컴퓨터에서는 Ctrl+F 또는 ⌘+F를 누르고 검색합니다:",
+    uidFindFallback:"Chrome이 JSON을 줄바꿈해 표시하면 다음을 검색하세요:",
+    uidCopyOnly:"planType 바로 앞 account 항목의 36자 ID만 복사하세요. 따옴표, user-로 시작하는 user.id, 전체 세션 JSON은 붙여넣지 마세요.",
+    uidGmail:"Gmail 계정에는 구독을 적용하기 위해 공급업체가 UID 사용을 요구합니다.",
+    uidReady:"계정 ID 형식이 올바릅니다.",
+    uidConsent:"이 구독을 활성화하기 위해 계정 ID를 보내는 것에 동의합니다.",
+    uidUnavailable:"현재 Plus USA UID 리딤을 사용할 수 없습니다. 지원팀에 문의하세요.",
     heroSub:'키 하나로 AI 구독을 충전하세요. 로그인이 필요 없습니다.',
     nav_home:'홈', nav_guide:'가이드',
     gdStep:'단계', gdSoon:'영상 준비 중', gdWatch:'영상 보기',
@@ -3078,6 +3170,7 @@ function syncRedeemCategory() {
   $('redeemKeyEntry').hidden = chatgpt && !redeemCategory;
   $('redeemSelectedCategory').hidden = !chatgpt || !redeemCategory;
   $('redeemCategoryLabel').textContent = redeemCategoryLabel(redeemCategory);
+  $('plusUsUidHint').hidden = !chatgpt || redeemCategory !== 'plus-us';
 }
 
 function clearRedeemCategoryFeedback() {
@@ -3098,10 +3191,15 @@ function selectRedeemCategory(category) {
   redeemCategory = category;
   clearRedeemCategoryFeedback();
   syncRedeemCategory();
-  if (category) $('code').focus();
-  else {
-    $('redeemCategoryTitle').focus({ preventScroll:true });
-    $('redeemCategoryTitle').scrollIntoView({ block:'nearest' });
+  if (!$('viewRedeem').classList.contains('hidden')) {
+    const title = $(category ? 'redeemKeyTitle' : 'redeemCategoryTitle');
+    title.focus({ preventScroll:true });
+    const top = document.querySelector('.nav').getBoundingClientRect().bottom + 12;
+    const bottomNav = document.querySelector('.bottom-nav').getBoundingClientRect();
+    const bottom = (bottomNav.height ? bottomNav.top : window.innerHeight) - 12;
+    const bounds = title.getBoundingClientRect();
+    const last = (category ? $('code') : title).getBoundingClientRect().bottom;
+    if (bounds.top < top || last > bottom) window.scrollBy({ top:bounds.top - top, behavior:'instant' });
   }
 }
 
@@ -3223,8 +3321,10 @@ function fillProduct() {
   if (!state.platform) return;
   applyBrand();
   $('prod').textContent = state.productName || ({ chatgpt:'ChatGPT', claude:'Claude', grok:'Grok', gemini:'Gemini', x:'X' })[state.platform];
-  $('credLabel').textContent = t('p_' + state.platform + '_l');
-  const ph = t((state.platform === 'chatgpt' || state.platform === 'grok') ? 'ph_session' : 'ph_org');
+  const uid = state.credentialKind === 'uid';
+  $('credLabel').textContent = t(uid ? 'uidLabel' : 'p_' + state.platform + '_l');
+  $('credLabel').htmlFor = credEl().id;
+  const ph = uid ? 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' : t((state.platform === 'chatgpt' || state.platform === 'grok') ? 'ph_session' : 'ph_org');
   $('credInput').placeholder = ph; $('credArea').placeholder = ph;
   $('credHint').textContent  = t('p_' + state.platform + '_h');
   renderGuide();
@@ -3234,6 +3334,9 @@ const GUIDE_SITE = { chatgpt:'chatgpt.com', grok:'grok.com', claude:'claude.ai' 
 function renderGuide() {
   const p = state.platform, g = $('credGuide'), url = GUIDE_URL[p];
   g.textContent = '';
+  const uid = state.credentialKind === 'uid';
+  $('uidGuide').hidden = !uid;
+  if (uid) { g.classList.add('hidden'); $('credHint').classList.add('hidden'); return; }
   if (!url) { g.classList.add('hidden'); $('credHint').classList.remove('hidden'); return; }
   const row = document.createElement('div'); row.className = 'copyrow';
   const code = document.createElement('code'); code.textContent = url;
@@ -3250,11 +3353,17 @@ function renderGuide() {
   } else { g.appendChild(row); $('credHint').classList.remove('hidden'); }
   g.classList.remove('hidden');
 }
-function credEl() { return PRODUCTS[state.platform] && PRODUCTS[state.platform].type === 'input' ? $('credInput') : $('credArea'); }
+function credentialType() { return state.credentialKind === 'uid' ? 'input' : PRODUCTS[state.platform]?.type; }
+function credEl() { return credentialType() === 'input' ? $('credInput') : $('credArea'); }
 function updInfo() {
   const i = $('credInfo'), v = credEl().value.trim();
   if (!v) { i.className = 'cinfo'; i.textContent = ''; return; }
   const n = v.length.toLocaleString('en-US');
+  if (state.credentialKind === 'uid') {
+    i.className = 'cinfo ' + (UUID.test(v.toLowerCase()) ? 'ok' : 'bad');
+    i.textContent = t(i.classList.contains('ok') ? 'uidReady' : 'badUuid');
+    return;
+  }
   if (state.provider === 'c2' || state.provider === 'c3' || (state.provider === 'pair' && state.platform === 'chatgpt')) { i.className = 'cinfo ok'; i.textContent = t('cOk').replace('{n}', n); return; }
   try { buildCredential(); i.className = 'cinfo ok'; i.textContent = t('cOk').replace('{n}', n); }
   catch (e) { i.className = 'cinfo bad'; i.textContent = t('cCut'); }
@@ -3304,7 +3413,7 @@ $('btnCheck').onclick = async () => {
     if (!p || LOCKED_REDEEM_SERVICES.has(d.platform)) return showK(m, 'err', 'unsup');
     state = { code, platform: d.platform, productName: d.productName || '', provider:'c1', session:null };
     fillProduct();
-    openStep2(p);
+    openStep2();
   } catch (e) {
     showK(m, 'err', 'net', e.message);
   } finally {
@@ -3439,12 +3548,14 @@ async function c2Call(path, body) {                    // -> { http, json }; thr
 }
 const c2Code = r => (r && r.json && r.json.error && r.json.error.code) || '';
 
-function openStep2(p) {
+function openStep2() {
   $('credInput').value = ''; $('credArea').value = ''; $('credInfo').textContent = ''; $('credInfo').className = 'cinfo';
-  $('credInput').classList.toggle('hidden', p.type !== 'input');
-  $('credArea').classList.toggle('hidden', p.type !== 'area');
+  $('credInput').classList.toggle('hidden', credentialType() !== 'input');
+  $('credArea').classList.toggle('hidden', credentialType() !== 'area');
   $('consentRow').classList.toggle('hidden', state.provider !== 'c2' && state.provider !== 'c3' && state.provider !== 'pair');
-  { const cs = $('consentRow').querySelector('span'); cs.dataset.i = (state.provider === 'pair' && state.platform !== 'chatgpt') ? 'consentOrg' : 'consent'; cs.textContent = t(cs.dataset.i); }
+  const consentText = $('consentRow').querySelector('span');
+  consentText.dataset.i = state.credentialKind === 'uid' ? 'uidConsent' : (state.provider === 'pair' && state.platform !== 'chatgpt') ? 'consentOrg' : 'consent';
+  consentText.textContent = t(consentText.dataset.i);
   $('consent').checked = false;
   $('confirmBox').classList.add('hidden');
   $('s1').classList.add('hidden');
@@ -3471,7 +3582,7 @@ async function c2Check(code, m) {
     const plan = PLAN_NAMES[d.planType];
     state = { code, platform:'chatgpt', productName: plan ? 'ChatGPT ' + plan : 'ChatGPT', provider:'c2', session:null };
     fillProduct();
-    openStep2(PRODUCTS.chatgpt);
+    openStep2();
   } catch (e) {
     showK(m, 'err', 'net', e.message);
   }
@@ -3596,30 +3707,27 @@ async function c3Check(code, m) {
     if (d.state !== 'unused') return showK(m, 'err', 'blocked');
     if (/claude/i.test(d.app || '')) return showK(m, 'err', 'c3claude');   // Claude Channel-1 flow not built yet: never ask a Claude user for a ChatGPT session
     if (d.busy) return showK(m, 'err', 'busy503');
-    state = { code, platform:'chatgpt', productName:'ChatGPT Plus', provider:'c3', session:null };
+    if (d.credentialKind !== 'uid') return showK(m, 'err', 'uidUnavailable');
+    state = { code, platform:'chatgpt', productName:'ChatGPT Plus', provider:'c3', credentialKind:'uid', session:null };
     fillProduct();
-    openStep2(PRODUCTS.chatgpt);
+    openStep2();
   } catch (e) {
     showK(m, 'err', 'net', e.message);
   }
 }
 async function c3Submit(m) {
-  const raw = $('credArea').value.trim();
-  if (!raw) return showK(m, 'err', 'enterInfo');
-  let s;
-  try { s = JSON.parse(raw); } catch { return showK(m, 'err', 'badJson'); }
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return showK(m, 'err', 'badJson');
-  if (!s.accessToken) return showK(m, 'err', 'noAT');
+  let uid;
+  try { uid = pairCredential(); } catch (e) { return showK(m, 'err', e.k || 'pCredInvalid'); }
   if (!$('consent').checked) return showK(m, 'err', 'needConsent');
   setBusy($('btnRedeem'), true, 'sending');
   let r = null;
-  try { r = await c3Call('/activate', { cdkey: state.code, session: s, consent: true }); } catch {}
-  $('credArea').value = '';                              // never keep the session around
+  try { r = await c3Call('/activate', { cdkey: state.code, uid, consent: true }); } catch {}
+  $('credInput').value = '';
   setBusy($('btnRedeem'), false, 'redeem');
   const c = c2Code(r);
   if (r && r.json && r.json.ok) return c3Done('ok', 'done');
   const map = {
-    'account.session_invalid':'f_SESSION_INVALID', 'input.invalid':'sessMissing', 'cdk.not_found':'nf',
+    'account.session_invalid':'pCredInvalid', 'input.invalid':'pCredInvalid', CREDENTIAL_INVALID:'pCredInvalid', 'cdk.not_found':'nf',
     'upstream.unavailable':'busy503', CDK_INVALID:'cdkInvalid', CDK_UNAVAILABLE:'nf', CONSENT_REQUIRED:'needConsent',
     RATE_LIMITED:'rate', NOT_CONFIGURED:'c2off'
   };
@@ -3900,7 +4008,7 @@ async function pairCheck(code, m) {
   if (!(r.json && r.json.ok && d.state === 'ok')) {
     showK(m, 'err', r.http >= 500 || !r.json ? 'busy503' : 'nf'); return true;
   }
-  const platform = d.credentialKind === 'org_id' ? 'claude' : (d.credentialKind === 'chatgpt_session' ? 'chatgpt' : '');
+  const platform = d.credentialKind === 'org_id' ? 'claude' : (['chatgpt_session', 'uid'].includes(d.credentialKind) ? 'chatgpt' : '');
   if (!platform) { showK(m, 'err', 'unsup'); return true; }
   if (d.status === 'used') { showK(m, 'err', 'used'); return true; }
   if (d.status === 'uncertain') { showK(m, 'err', 'c3unc'); return true; }
@@ -3922,18 +4030,22 @@ async function pairCheck(code, m) {
     $('redeemSwitchCategory').hidden = false;
     return true;
   }
-  state = { code, platform, productName: d.productName || '', provider:'pair', session:null, awaiting: d.status === 'awaiting_confirmation' };
+  if (redeemCategory === 'plus-us' && d.credentialKind !== 'uid' && d.status !== 'processing') {
+    showK(m, 'err', 'uidUnavailable');
+    return true;
+  }
+  state = { code, platform, productName: d.productName || '', provider:'pair', credentialKind:d.credentialKind, session:null, awaiting: d.status === 'awaiting_confirmation' };
   if (d.status === 'processing') { fillProduct(); pairTrack(code, false); return true; }
   fillProduct();
-  openStep2(PRODUCTS[platform]);
+  openStep2();
   if (d.status === 'awaiting_confirmation') showK($('m2'), 'info', 'confirmTitle');
   return true;
 }
 
 function pairCredential() {
-  const raw = (PRODUCTS[state.platform].type === 'area' ? $('credArea').value : $('credInput').value).trim();
+  const raw = credEl().value.trim();
   if (!raw) throw kerr('enterInfo');
-  if (state.platform === 'chatgpt') {
+  if (state.platform === 'chatgpt' && state.credentialKind !== 'uid') {
     let o; try { o = JSON.parse(raw); } catch { throw kerr('badJson'); }
     if (!o || typeof o !== 'object' || Array.isArray(o)) throw kerr('badJson');
     if (!o.accessToken) throw kerr('noAT');
