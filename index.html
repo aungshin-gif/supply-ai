@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N/cmBEWaMoikituNrh0JtSGDAF8blpTft2n78Gq+X6k='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u8FW20qAWoLqOOeNYoC6Xbhg/bls7ic+rPdTVi2VrF0='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -878,7 +878,7 @@
 .site-nav [data-nav="billing"] { --nav-accent:#087588; --nav-light:#ace8f5; --nav-angle:-6deg; }
 .site-nav [data-nav="checker"] { --nav-accent:#147354; --nav-light:#a8edcb; --nav-angle:0deg; }
 .site-nav [data-nav="redeem"] { --nav-accent:#4543c4; --nav-light:#b8baff; --nav-angle:-16deg; }
-.site-nav a {
+.site-nav :is(a, summary) {
   --nav-tint:color-mix(in srgb, var(--nav-light) 29%, white);
   position:relative; display:flex; align-items:center; justify-content:center;
   min-height:44px; border:1px solid transparent; text-decoration:none; color:var(--ink);
@@ -899,7 +899,7 @@
   transition:transform .22s, color .18s, box-shadow .18s;
 }
 .site-nav .nav-icon svg { display:block; width:23px; height:23px; overflow:visible; }
-.site-nav a:is(.on, :focus-visible) {
+.site-nav :is(a, summary):is(.on, :focus-visible) {
   color:var(--nav-accent); background:var(--nav-tint);
   border-color:color-mix(in srgb, var(--nav-accent) 20%, white);
 }
@@ -912,9 +912,9 @@
   content:""; position:absolute; inset-inline:calc(50% - 5px); bottom:2px; height:2px;
   border-radius:2px; background:var(--nav-accent);
 }
-.site-nav a:focus-visible { outline:2px solid var(--nav-accent); outline-offset:1px; }
+.site-nav :is(a, summary):focus-visible { outline:2px solid var(--nav-accent); outline-offset:1px; }
 @media (hover:hover) {
-  .site-nav a:hover { color:var(--nav-accent); background:var(--nav-tint); }
+  .site-nav :is(a, summary):hover { color:var(--nav-accent); background:var(--nav-tint); }
 }
 @media (prefers-reduced-motion:no-preference) {
   .site-nav a.on .nav-icon { animation:nav-settle .44s both; }
@@ -964,7 +964,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
-  .site-nav a, .site-nav .nav-icon { transition:none; }
+  .site-nav :is(a, summary), .site-nav .nav-icon { transition:none; }
 }
 @media (min-width:601px) and (max-width:800px) {
   .nav .nav-in .links a { flex:1 1 0; min-width:0; gap:3px; flex-direction:column; padding:5px 2px; font-size:11px; line-height:1.2; }
@@ -988,31 +988,53 @@
 @media(max-width:700px){.billing-layout{grid-template-columns:minmax(0,1fr);gap:17px}.billing-page-header{margin:23px 0}.billing-lookup,.billing-summary{padding:21px}.billing-page-header h1{font-size:28px}.billing-description{font-size:12px}}
 @media(max-width:600px){.nav .links{display:none}.billing-page-icon{width:38px;height:38px;border-radius:12px}.billing-page-icon svg{width:20px;height:20px}.billing-page-header{gap:11px}.billing-eyebrow{font-size:8px}.billing-panel-heading h2{font-size:15px}.billing-preview-badge{font-size:8px}.billing-lookup,.billing-summary{padding:20px}.billing-product{padding:12px}.billing-description{font-size:11px}}
 @media(max-width:360px){.nav .nav-in{padding-left:10px;padding-right:10px}.nav .brand{font-size:15px}.nav .brand img{width:33px;height:33px}.nav .lang-btn{padding:8px 11px;font-size:12px}.nav .nav-label{font-size:8px}.nav .links a{gap:3px}.billing-lookup,.billing-summary{padding:17px}.billing-preview-badge{padding:3px 5px}.billing-panel-heading{gap:8px}}
-/* Mobile navigation fits the shortcuts above the content and core links below it. */
-.mobile-shortcuts, .bottom-nav { display:none; }
+/* Keep the primary routes visible and group the other links on phones. */
+.bottom-nav { display:none; }
 @media (max-width:600px) {
   body { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
-  .nav .mobile-shortcuts {
-    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); order:2; gap:4px; width:100%;
-  }
-  .mobile-shortcuts a {
-    flex-direction:column; gap:3px; padding:3px 2px 5px; border-radius:10px; text-align:center;
-  }
-  .nav .mobile-shortcuts .nav-label { font-size:11px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
-  .nav .mobile-shortcuts .nav-icon { width:24px; height:24px; border-radius:7px; }
-  .mobile-shortcuts .nav-icon svg { width:17px; height:17px; }
   .bottom-nav {
     display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px;
     position:fixed; inset:auto 0 0; z-index:40; padding:5px 10px calc(5px + env(safe-area-inset-bottom));
     background:#fafdff; border-top:1px solid #cad9f4; box-shadow:0 -6px 24px #26579b19;
   }
-  .bottom-nav > a {
+  .bottom-nav > a, .mobile-nav-more summary {
     flex-direction:column; gap:5px; padding:5px 3px 7px;
     border-radius:12px; min-width:0; min-height:61px; text-align:center;
   }
   .bottom-nav .nav-label { font-size:11px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
   .bottom-nav .nav-icon { width:31px; height:31px; }
   .bottom-nav .nav-icon svg { width:21px; height:21px; }
+  .mobile-nav-more summary {
+    --nav-accent:#37537e; --nav-light:#d5e3f8;
+    list-style:none; cursor:pointer;
+  }
+  .mobile-nav-more summary::-webkit-details-marker { display:none; }
+  .mobile-nav-more:is([open], :has(a.on)) > summary {
+    color:var(--nav-accent); background:var(--nav-tint);
+    border-color:color-mix(in srgb, var(--nav-accent) 20%, white);
+  }
+  .mobile-nav-more:not([open]) .mobile-nav-menu { display:none; }
+  .mobile-nav-menu {
+    position:absolute; right:10px; bottom:calc(100% + 8px);
+    width:min(300px, calc(100vw - 20px)); max-height:calc(100dvh - 95px); overflow:auto;
+    display:grid; gap:3px; padding:6px; overscroll-behavior:contain;
+    border:1px solid #cad9f4; border-radius:15px; background:#fafdff;
+    box-shadow:0 8px 24px #17376526;
+  }
+  .mobile-nav-menu a {
+    justify-content:flex-start; gap:10px; padding:6px 9px; border-radius:10px;
+  }
+  .mobile-nav-menu .nav-label { font-size:13px; }
+  .mobile-nav-menu a.on::after {
+    inset-inline:auto 12px; top:calc(50% - 3px); bottom:auto; width:6px; height:6px; border-radius:50%;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .mobile-nav-more[open] .mobile-nav-menu { animation:mobile-nav-open .18s ease-out both; }
+  }
+}
+@keyframes mobile-nav-open {
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:none; }
 }
 
 @media (max-width:600px) {
@@ -1078,6 +1100,36 @@
 .ck-go:focus-visible{outline-color:#86e3c4}
 @media(max-width:520px){.ck-icon img{width:27px;height:27px}}
 
+:is(#viewGuide, #viewPricing, #viewChecker) > .panel { margin-top:14px; }
+@media (max-width:600px) {
+  :is(#viewGuide, #viewBilling, #viewChecker, #viewPricing) { padding-top:9px; }
+  :is(#viewGuide, #viewBilling, #viewChecker, #viewPricing) > .back { display:none; }
+  :is(#viewGuide, #viewPricing, #viewChecker) > .panel { margin-top:0; }
+  #viewGuide > .panel, #viewChecker > .panel { padding:13px; }
+  #viewGuide .ph { margin-bottom:5px; }
+  #viewGuide .pri-sub { margin:0; }
+  #viewGuide .glogorow { display:flex; flex-wrap:wrap; margin:8px 0 10px; }
+  #viewGuide .glogorow .lp { width:auto; min-height:44px; flex-direction:row; margin:0; padding:5px 10px; }
+  #viewGuide .glogorow .lp img { width:24px; height:24px; }
+
+  #viewBilling .billing-page-header { margin:0 0 10px; gap:9px; }
+  #viewBilling .billing-description { margin-top:3px; }
+  #viewBilling .billing-layout { gap:11px; }
+  #viewBilling .billing-panel-heading { margin-bottom:13px; }
+  #viewBilling :is(.billing-lookup, .billing-summary) { padding:14px; }
+
+  #viewChecker .ck-panel { gap:10px; }
+  #viewChecker .ck-head { gap:9px; }
+  #viewChecker .ck-head .pri-sub { margin:3px 0 0; }
+  #viewChecker .ck-list { gap:6px; }
+  #viewChecker .ck-list li { padding:8px 10px; }
+  #viewChecker .ck-label { margin:2px 0 -4px; }
+
+  #viewPricing .pricing-header { gap:9px; margin-bottom:9px; }
+  #viewPricing .pricing-rate { margin:5px 0 10px; }
+  #viewPricing .pricing-rate[hidden] + .pricing-plans { margin-top:10px; }
+}
+
 </style>
 </head>
 <body id="home">
@@ -1116,6 +1168,11 @@
     <circle fill="var(--nav-detail)" cx="7.4" cy="7.7" r="1.8"/>
     <path fill="currentColor" d="m18.1 3.3.8 2.2 2.3.8-2.3.8-.8 2.2-.8-2.2-2.3-.8 2.3-.8Z"/>
   </symbol>
+  <symbol id="nav-more-icon" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="5.5" cy="12" r="1.8"/>
+    <circle cx="12" cy="12" r="1.8"/>
+    <circle cx="18.5" cy="12" r="1.8"/>
+  </symbol>
 </svg>
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
@@ -1144,12 +1201,6 @@
   </button>
   <ul class="lang-menu" id="langMenu" role="listbox"></ul>
 </div>
-  <nav class="mobile-shortcuts site-nav" aria-label="Quick links">
-    <a href="#howto" data-nav="guide"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-guide-icon"/></svg></span><span class="nav-label" data-i="nav_guide"></span></a>
-    <a href="#billing" data-nav="billing"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-billing-icon"/></svg></span><span class="nav-label" data-i="nav_billing"></span></a>
-    <a href="#checker" data-nav="checker"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-checker-icon"/></svg></span><span class="nav-label" data-i="nav_checker"></span></a>
-    <a href="#pricing" data-nav="pricing"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-pricing-icon"/></svg></span><span class="nav-label" data-i="nav_pricing"></span></a>
-  </nav>
 </div></header>
 <div class="deco d-a"></div><div class="deco d-b"></div><div class="deco d-c"></div>
 
@@ -1232,7 +1283,7 @@
   <!-- ============ VIEW 2: Activation / redeem ============ -->
   <div id="viewGuide" class="hidden">
     <a class="back" href="#" data-back>&larr; <span data-i="back"></span></a>
-    <section class="panel" style="margin-top:14px">
+    <section class="panel">
       <h2 class="ph"><span data-i="guideT"></span> <i>//</i></h2>
       <p class="pri-sub" data-i="gdSub"></p>
       <div class="logorow glogorow"><button type="button" class="lp" data-p="chatgpt" data-g="chatgpt"><img src="logos/chatgpt.png" alt=""><span>ChatGPT</span></button></div>
@@ -1261,7 +1312,7 @@
 
   <div id="viewPricing" class="hidden">
     <a class="back" href="#" data-back>&larr; <span data-i="back"></span></a>
-    <section class="panel pstage" style="margin-top:14px">
+    <section class="panel pstage">
       <header class="pricing-header"><span class="pricing-mark" aria-hidden="true"><img src="logos/chatgpt.png" alt=""></span><div><h2 class="ph" data-i="priT"></h2><p class="pri-sub" data-i="priSub"></p></div></header>
       <fieldset class="pricing-currencies">
         <legend data-i="pricingCurrency"></legend>
@@ -1305,7 +1356,7 @@
 
   <div id="viewChecker" class="hidden">
     <a class="back" href="#">&larr; <span data-i="back"></span></a>
-    <section class="panel ck-panel" style="margin-top:14px">
+    <section class="panel ck-panel">
       <div class="ck-head">
         <span class="ck-icon" aria-hidden="true"><img src="logos/chatgpt.png" alt=""></span>
         <div><p class="ck-eyebrow" data-i="ckEyebrow"></p><h2 class="ph" data-i="ckT"></h2><p class="pri-sub" data-i="ckSub"></p></div>
@@ -1532,8 +1583,17 @@
 
 <nav class="bottom-nav site-nav" aria-label="Bottom navigation">
   <a href="#home" data-nav="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-home-icon"/></svg></span><span class="nav-label" data-i="nav_home"></span></a>
-  <a href="#faq" data-nav="faq"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-faq-icon"/></svg></span><span class="nav-label" data-i="nav_faq"></span></a>
   <a href="#redeem" data-nav="redeem"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-redeem-icon"/></svg></span><span class="nav-label" data-i="redeem"></span></a>
+  <details class="mobile-nav-more" id="mobileNavMore">
+    <summary><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-more-icon"/></svg></span><span class="nav-label" data-i="nav_more"></span></summary>
+    <div class="mobile-nav-menu">
+      <a href="#howto" data-nav="guide"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-guide-icon"/></svg></span><span class="nav-label" data-i="nav_guide"></span></a>
+      <a href="#faq" data-nav="faq"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-faq-icon"/></svg></span><span class="nav-label" data-i="nav_faq"></span></a>
+      <a href="#billing" data-nav="billing"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-billing-icon"/></svg></span><span class="nav-label" data-i="nav_billing"></span></a>
+      <a href="#checker" data-nav="checker"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-checker-icon"/></svg></span><span class="nav-label" data-i="nav_checker"></span></a>
+      <a href="#pricing" data-nav="pricing"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#nav-pricing-icon"/></svg></span><span class="nav-label" data-i="nav_pricing"></span></a>
+    </div>
+  </details>
 </nav>
 
 <script>
@@ -1573,7 +1633,7 @@ const T = {
     uidReady:"Account ID format is valid.",
     uidConsent:"I agree to send this Account ID to activate this subscription.",
     heroSub:'Redeem AI subscriptions with a single key. No login needed.',
-    nav_home:'Home', nav_guide:'Guide',
+    nav_home:'Home', nav_guide:'Guide', nav_more:'More',
     gdStep:'Step', gdSoon:'Video coming soon', gdWatch:'Watch video',
     guideT:'Step-by-step guide',
     gdSub:'Pick your service and follow the steps.',
@@ -1748,7 +1808,7 @@ const T = {
     uidReady:"Account ID ပုံစံ မှန်ပါတယ်။",
     uidConsent:"Subscription ဖွင့်ဖို့ ဒီ Account ID ကို ပို့ရန် သဘောတူပါတယ်။",
     heroSub:'AI subscription တွေကို Key တစ်ခုနဲ့ မြန်မြန်ဆန်ဆန် ဖြည့်ပါ။ Login မလိုပါ။',
-    nav_home:'ပင်မ', nav_guide:'လမ်းညွှန်',
+    nav_home:'ပင်မ', nav_guide:'လမ်းညွှန်', nav_more:'နောက်ထပ်',
     gdStep:'အဆင့်', gdSoon:'ဗီဒီယို မကြာခင် လာမယ်', gdWatch:'ဗီဒီယိုကြည့်မယ်',
     guideT:'အဆင့်ဆင့် လမ်းညွှန်',
     gdSub:'သင့်ဝန်ဆောင်မှုကို ရွေးပြီး အဆင့်အတိုင်း လုပ်ပါ။',
@@ -1923,7 +1983,7 @@ const T = {
     uidReady:"รูปแบบ Account ID ถูกต้อง",
     uidConsent:"ฉันยินยอมให้ส่ง Account ID นี้เพื่อเปิดสมาชิก",
     heroSub:'เติมแพ็กเกจ AI ด้วยคีย์เพียงอันเดียว รวดเร็ว ไม่ต้องล็อกอิน',
-    nav_home:'หน้าหลัก', nav_guide:'คู่มือ',
+    nav_home:'หน้าหลัก', nav_guide:'คู่มือ', nav_more:'เพิ่มเติม',
     gdStep:'ขั้นตอน', gdSoon:'วิดีโอเร็วๆ นี้', gdWatch:'ดูวิดีโอ',
     guideT:'คู่มือทีละขั้นตอน',
     gdSub:'เลือกบริการแล้วทำตามขั้นตอน',
@@ -2098,7 +2158,7 @@ const T = {
     uidReady:"Das Format der Account-ID ist gültig.",
     uidConsent:"Ich stimme zu, diese Account-ID zur Aktivierung des Abos zu senden.",
     heroSub:'Löse KI-Abos mit nur einem Key ein. Kein Login nötig.',
-    nav_home:'Start', nav_guide:'Anleitung',
+    nav_home:'Start', nav_guide:'Anleitung', nav_more:'Mehr',
     gdStep:'Schritt', gdSoon:'Video folgt bald', gdWatch:'Video ansehen',
     guideT:'Schritt-für-Schritt-Anleitung',
     gdSub:'Wähle deinen Dienst und folge den Schritten.',
@@ -2273,7 +2333,7 @@ const T = {
     uidReady:"Le format de l’ID de compte est valide.",
     uidConsent:"J’accepte d’envoyer cet ID de compte pour activer cet abonnement.",
     heroSub:'Activez vos abonnements IA avec une seule clé. Sans connexion.',
-    nav_home:'Accueil', nav_guide:'Guide',
+    nav_home:'Accueil', nav_guide:'Guide', nav_more:'Plus',
     gdStep:'Étape', gdSoon:'Vidéo bientôt disponible', gdWatch:'Voir la vidéo',
     guideT:'Guide pas à pas',
     gdSub:'Choisissez votre service et suivez les étapes.',
@@ -2448,7 +2508,7 @@ const T = {
     uidReady:"アカウント ID の形式は有効です。",
     uidConsent:"このサブスクリプションの有効化のため、アカウント ID の送信に同意します。",
     heroSub:'キー1つでAIサブスクをチャージ。ログイン不要です。',
-    nav_home:'ホーム', nav_guide:'ガイド',
+    nav_home:'ホーム', nav_guide:'ガイド', nav_more:'その他',
     gdStep:'ステップ', gdSoon:'動画は近日公開', gdWatch:'動画を見る',
     guideT:'ステップガイド',
     gdSub:'サービスを選んで手順に従ってください。',
@@ -2623,7 +2683,7 @@ const T = {
     uidReady:"계정 ID 형식이 올바릅니다.",
     uidConsent:"이 구독을 활성화하기 위해 계정 ID를 보내는 것에 동의합니다.",
     heroSub:'키 하나로 AI 구독을 충전하세요. 로그인이 필요 없습니다.',
-    nav_home:'홈', nav_guide:'가이드',
+    nav_home:'홈', nav_guide:'가이드', nav_more:'더보기',
     gdStep:'단계', gdSoon:'영상 준비 중', gdWatch:'영상 보기',
     guideT:'단계별 가이드',
     gdSub:'서비스를 선택하고 단계를 따라 하세요.',
@@ -4044,6 +4104,27 @@ function renderLegal() {
   document.querySelectorAll('.lg-tabs a').forEach(a => a.style.outline = a.getAttribute('href') === '#' + h ? '2px solid var(--blue)' : 'none');
 }
 try { $('ftYear').textContent = new Date().getFullYear(); } catch (e) {}
+const mobileNavMore = $('mobileNavMore');
+const mobileNavMenu = mobileNavMore.querySelector('.mobile-nav-menu');
+function closeMobileNavMore() {
+  if (!mobileNavMore.open) return;
+  const focusInside = mobileNavMenu.contains(document.activeElement);
+  mobileNavMore.open = false;
+  if (focusInside) mobileNavMore.querySelector('summary').focus({ preventScroll:true });
+}
+mobileNavMenu.addEventListener('click', event => {
+  if (event.target.closest('a')) closeMobileNavMore();
+});
+document.addEventListener('click', event => {
+  if (!mobileNavMore.contains(event.target)) closeMobileNavMore();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && mobileNavMore.open) {
+    event.preventDefault();
+    closeMobileNavMore();
+  }
+});
+matchMedia('(max-width: 600px)').addEventListener('change', closeMobileNavMore);
 const legacyRoutes = { '#guide':'#howto', '#products':'#pricing' };
 const warningCheckbox = $('wnChk');
 const warningContinue = $('wnGo');
@@ -4057,6 +4138,7 @@ function resetRedeemWarning() {
 // The router positions Home at the top and section links at their anchor.
 history.scrollRestoration = 'manual';
 function route() {
+  closeMobileNavMore();
   const h = legacyRoutes[location.hash] || location.hash || '#home';
   const onRedeem = h === '#redeem', onPricing = h === '#pricing', onGuide = h === '#howto', onBilling = h === '#billing', onChecker = h === '#checker', onLegal = ['#terms','#privacy','#refund'].includes(h), anchor = ['#faq','#support'].includes(h);
   const gate = onRedeem && !warningAccepted;
