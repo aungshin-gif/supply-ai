@@ -62,6 +62,49 @@ const root = path.resolve(__dirname, '..');
       window.cspViolations = [];
       document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(event.effectiveDirective));
     });
+    const tabs = {
+      home: ['#home', '#viewWelcome'],
+      guide: ['#howto', '#viewGuide'],
+      faq: ['#faq', '#faq'],
+      pricing: ['#pricing', '#viewPricing'],
+      billing: ['#billing', '#viewBilling'],
+      checker: ['#checker', '#viewChecker'],
+      redeem: ['#redeem', '#viewWarn'],
+    };
+    for (const [width, navigation] of [[320, '.bottom-nav'], [1280, '.nav .links']]) {
+      await page.setViewportSize({ width, height: 820 });
+      await page.goto(origin + '/');
+      const nav = page.locator(navigation);
+      const home = nav.locator('[data-nav="home"]');
+      const welcome = page.locator('#viewWelcome');
+      assert(await welcome.isVisible());
+      assert.equal(await home.getAttribute('aria-current'), 'page');
+      await page.evaluate(() => window.scrollTo({ top:400, behavior:'instant' }));
+      assert(await page.evaluate(() => scrollY > 0));
+      await page.reload();
+      await page.waitForFunction(() => scrollY === 0 && document.readyState === 'complete');
+      for (const [name, [hash, view]] of Object.entries(tabs)) {
+        const tab = nav.locator(`[data-nav="${name}"]`);
+        const icon = tab.locator('svg use');
+        assert.equal(await icon.getAttribute('href'), `#nav-${name}-icon`);
+        assert(await icon.evaluate(use => use.getBBox().width > 0));
+        await tab.click();
+        await page.waitForURL(origin + '/' + hash);
+        await page.locator(view).waitFor();
+        assert.equal(await tab.getAttribute('aria-current'), 'page');
+        if (name === 'faq') await page.waitForFunction(() =>
+          Math.abs(document.querySelector('#faq').getBoundingClientRect().top -
+            document.querySelector('header.nav').getBoundingClientRect().bottom - 12) <= 2);
+      }
+      await home.click();
+      await welcome.waitFor();
+      await page.waitForFunction(() => scrollY === 0);
+      assert.equal(await home.locator('svg').evaluate(svg => getComputedStyle(svg).animationName === 'none'), false);
+      await page.emulateMedia({ reducedMotion:'reduce' });
+      assert.equal(await home.locator('svg').evaluate(svg => getComputedStyle(svg).animationName), 'none');
+      await page.emulateMedia({ reducedMotion:'no-preference' });
+    }
+    console.log('PASS: Home on entry and reload, all seven navigation tabs, and reduced motion on mobile and desktop');
     await page.goto(origin + '/#billing', { waitUntil: 'networkidle' });
     for (const locale of ['my', 'en', 'th', 'de', 'fr', 'ja', 'ko']) {
       await page.evaluate(value => { lang = value; applyLang(); }, locale);
