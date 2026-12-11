@@ -71,39 +71,36 @@ const root = path.resolve(__dirname, '..');
       checker: ['#checker', '#viewChecker'],
       redeem: ['#redeem', '#viewWarn'],
     };
-    for (const [width, navigation] of [[320, '.bottom-nav'], [1280, '.nav .links']]) {
+    const navTab = name => page.locator(`.site-nav [data-nav="${name}"]:visible`);
+    const warning = page.locator('#viewWarn');
+    const confirmWarning = async () => {
+      await warning.waitFor();
+      assert(!(await page.locator('#wnChk').isChecked()));
+      assert(await page.locator('#wnGo').isDisabled());
+      await page.locator('#wnChk').check();
+      await page.locator('#wnGo').click();
+      await page.locator('#viewRedeem').waitFor();
+    };
+    for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 820 });
       await page.goto(origin + '/');
-      const nav = page.locator(navigation);
-      const home = nav.locator('[data-nav="home"]');
+      const home = navTab('home');
       const welcome = page.locator('#viewWelcome');
-      const more = nav.locator('summary');
-      const menu = nav.locator('.mobile-nav-menu');
       assert(await welcome.isVisible());
+      assert.equal(await welcome.locator('#products').count(), 0);
       assert.equal(await home.getAttribute('aria-current'), 'page');
       if (width <= 600) {
-        assert.deepEqual(await nav.locator('[data-nav]:visible').evaluateAll(links =>
-          links.map(link => link.dataset.nav)), ['home', 'pricing', 'redeem']);
-        assert(await more.isVisible());
-        assert(!(await menu.isVisible()));
-        await more.press('Enter');
-        assert(await menu.isVisible());
-        await page.keyboard.press('Tab');
-        assert(await menu.locator('[data-nav="guide"]').evaluate(link => link === document.activeElement));
-        await page.keyboard.press('Escape');
-        assert(!(await menu.isVisible()));
-        assert(await more.evaluate(summary => summary === document.activeElement));
-        await more.click();
-        await page.locator('.nav .brand').click();
-        assert(!(await menu.isVisible()));
+        assert.deepEqual(await page.locator('header .mobile-shortcuts [data-nav]:visible').evaluateAll(links =>
+          links.map(link => link.dataset.nav)), ['guide', 'billing', 'checker', 'pricing']);
+        assert.deepEqual(await page.locator('.bottom-nav [data-nav]:visible').evaluateAll(links =>
+          links.map(link => link.dataset.nav)), ['home', 'faq', 'redeem']);
       }
       await page.evaluate(() => window.scrollTo({ top:400, behavior:'instant' }));
       assert(await page.evaluate(() => scrollY > 0));
       await page.reload();
       await page.waitForFunction(() => scrollY === 0 && document.readyState === 'complete');
       for (const [name, [hash, view]] of Object.entries(tabs)) {
-        const tab = nav.locator(`[data-nav="${name}"]`);
-        if (width <= 600 && !(await tab.isVisible())) await more.click();
+        const tab = navTab(name);
         const icon = tab.locator('svg use');
         assert.equal(await icon.getAttribute('href'), `#nav-${name}-icon`);
         assert(await icon.evaluate(use => use.getBBox().width > 0));
@@ -111,11 +108,22 @@ const root = path.resolve(__dirname, '..');
         await page.waitForURL(origin + '/' + hash);
         await page.locator(view).waitFor();
         assert.equal(await tab.getAttribute('aria-current'), 'page');
-        if (width <= 600) assert(!(await menu.isVisible()));
         if (name === 'faq') await page.waitForFunction(() =>
           Math.abs(document.querySelector('#faq').getBoundingClientRect().top -
             document.querySelector('header.nav').getBoundingClientRect().bottom - 12) <= 2);
       }
+      await confirmWarning();
+      await home.click();
+      await welcome.waitFor();
+      await navTab('redeem').click();
+      await confirmWarning();
+      await page.evaluate(() => sessionStorage.setItem('wok', '1'));
+      await page.reload();
+      await confirmWarning();
+      await home.click();
+      await welcome.waitFor();
+      await page.goBack();
+      await confirmWarning();
       await home.click();
       await welcome.waitFor();
       await page.waitForFunction(() => scrollY === 0);
@@ -124,21 +132,19 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await home.locator('svg').evaluate(svg => getComputedStyle(svg).animationName), 'none');
       await page.emulateMedia({ reducedMotion:'no-preference' });
     }
-    console.log('PASS: Home on entry and reload, all seven routes, mobile More and keyboard dismissal, and reduced motion');
+    console.log('PASS: Home without Products, mobile top and bottom links, all routes, and warning on each entry, reload, and back');
     await page.goto(origin + '/#billing', { waitUntil: 'networkidle' });
     for (const locale of ['my', 'en', 'th', 'de', 'fr', 'ja', 'ko']) {
       await page.evaluate(value => { lang = value; applyLang(); }, locale);
       for (const width of [320, 390, 768, 1280, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         assert(await page.locator('#viewBilling').isVisible());
-        const navigation = width <= 600 ? '.bottom-nav' : '.nav .links';
-        assert(await page.locator(navigation).isVisible());
-        if (width <= 600) await page.locator(navigation).locator('summary').click();
-        assert(await page.locator(navigation).evaluate(el => [...el.querySelectorAll('a, summary')].every(node => {
+        const links = page.locator('.site-nav [data-nav]:visible');
+        assert.equal(await links.count(), 7);
+        assert(await links.evaluateAll(nodes => nodes.every(node => {
           const b = node.getBoundingClientRect();
           return b.left >= 0 && b.right <= innerWidth + 1 && b.height >= 44 && node.textContent.trim().length > 0;
         })));
-        if (width <= 600) await page.keyboard.press('Escape');
         assert(await page.locator('#viewBilling').evaluate(el => [...el.querySelectorAll('input,button,dd,h2')].every(node => { const b = node.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; })));
       }
     }
@@ -167,56 +173,18 @@ const root = path.resolve(__dirname, '..');
     console.log('PASS: Paste, billing days and product logos from mock relay status');
     await page.setViewportSize({ width:320, height:844 });
     await page.goto(origin + '/#products');
-    const productToggle = page.locator('#homeChatgptTitle');
-    const productCards = page.locator('#homeProductCategories');
-    assert.equal(await productToggle.textContent(), 'ChatGPT');
-    assert(!(await productCards.isVisible()));
-    const closedHeight = (await page.locator('#products').boundingBox()).height;
-    await productToggle.click();
-    await productCards.waitFor();
-    assert((await page.locator('#products').boundingBox()).height >= closedHeight * 2);
-    assert(closedHeight <= 90);
-    assert(await page.locator('#products .redeem-category').evaluateAll(cards => cards.every(card => {
-      const bounds = card.getBoundingClientRect();
-      return bounds.height >= 44 && bounds.height <= 90 && card.scrollWidth <= card.clientWidth + 1;
-    })));
-    assert.deepEqual(await page.locator('#products .redeem-category-title').allTextContents(), ['PLUS', 'GO', 'PRO']);
-    assert(await page.locator('#products .redeem-category-title').evaluateAll(headings =>
-      headings.every(heading => Number.parseFloat(getComputedStyle(heading).fontSize) <= 18)));
-    assert.equal(await page.locator('#products [data-home-redeem-category]').count(), 7);
+    await page.locator('#viewPricing').waitFor();
+    await page.goto(origin + '/#guide');
+    await page.locator('#viewGuide').waitFor();
+    await page.goto(origin + '/#home');
+    assert.equal(await page.locator('#products').count(), 0);
+    await page.locator('#viewWelcome .cta[href="#redeem"]').click();
     const categorySurfaces = selector => page.locator(selector).evaluateAll(groups => groups.map(group => {
       const card = group.querySelector('.redeem-category');
       return [getComputedStyle(group).backgroundColor, getComputedStyle(group).backgroundImage,
         getComputedStyle(card).backgroundColor, getComputedStyle(card).backgroundImage,
         getComputedStyle(card).boxShadow, getComputedStyle(card, '::after').content];
     }));
-    const blueSurfaces = await categorySurfaces('#products .redeem-category-group');
-    assert.equal(await page.locator('#products').evaluate(panel => getComputedStyle(panel).backgroundColor), 'rgb(241, 247, 255)');
-    assert(blueSurfaces.every(surface => surface.join('|') === 'rgb(234, 243, 255)|none|rgb(247, 251, 255)|none|none|none'));
-    assert.deepEqual(await page.locator('#products [data-duration-months]').allTextContents(), Array(7).fill('1 Month'));
-    const expectedPrices = new Map([
-      ['plus-ph', '$16.60 each'], ['plus-us', '$18.50 each'], ['go-eg', '$4.60 each'], ['go-cl', '$4.80 each'],
-      ['pro-100-cl', '$90.00 each'], ['pro-200-ph', '$150.00 each'], ['pro-500-cl', '$430.00 each']
-    ]);
-    for (const [product, price] of expectedPrices) {
-      assert.equal(await page.locator(`[data-home-product="${product}"] .home-category-price`).textContent(), price);
-    }
-    const proCards = page.locator('#products [data-home-redeem-category="pro"]');
-    assert.deepEqual(await proCards.locator('.redeem-category-name').allTextContents(), ['Pro 100', 'Pro 200', 'Pro 500']);
-    assert.deepEqual(await proCards.locator('.redeem-category-country').allTextContents(), Array(3).fill('Philippines'));
-    assert.deepEqual(await proCards.locator('.redeem-category-flag').allTextContents(), Array(3).fill('🇵🇭'));
-    await page.setViewportSize({ width:768, height:844 });
-    assert.equal(await productCards.evaluate(cards => getComputedStyle(cards).gridTemplateColumns.split(' ').length), 3);
-    await page.setViewportSize({ width:320, height:844 });
-    const usaCard = page.locator('[data-home-redeem-category="plus-us"]');
-    assert.equal(await usaCard.locator('.redeem-category-name').textContent(), 'Chat GPT Plus');
-    assert.equal(await usaCard.locator('.redeem-category-country').textContent(), 'USA');
-    await productToggle.click();
-    assert(!(await productCards.isVisible()));
-    await productToggle.focus();
-    await page.keyboard.press('Enter');
-    await productCards.waitFor();
-    await page.locator('[data-home-redeem-category="go-cl"]').click();
     await page.locator('#warningTitle').waitFor();
     assert(await page.locator('#viewWarn .wn').evaluate(warning => {
       const headerBottom = document.querySelector('header.nav').getBoundingClientRect().bottom;
@@ -225,9 +193,8 @@ const root = path.resolve(__dirname, '..');
       return warning.getBoundingClientRect().top - headerBottom <= 12 &&
         heading.top - headerBottom <= 60 && text.top - heading.bottom <= 10;
     }));
-    await page.locator('#wnChk').check();
-    await page.locator('#wnGo').click();
-    await page.locator('#redeemCategoryLabel').waitFor();
+    await confirmWarning();
+    await page.locator('[data-redeem-category="go-cl"]').click();
     await page.waitForFunction(() => {
       const headerBottom = document.querySelector('header.nav').getBoundingClientRect().bottom;
       const tabs = document.querySelector('#viewRedeem .logorow').getBoundingClientRect();
@@ -352,6 +319,7 @@ const root = path.resolve(__dirname, '..');
     await page.locator('#s3').waitFor();
     assert.deepEqual(redeemBodies, [{ cloneKey:'karina-PLUSUS01', credential:uid, consent:true }]);
     await page.reload();
+    await confirmWarning();
     await page.locator('[data-redeem-category="plus-us"]').click();
     await page.locator('#code').fill('karina-PLUSUS02');
     await page.locator('#btnCheck').click();
@@ -371,6 +339,7 @@ const root = path.resolve(__dirname, '..');
     await page.locator('#s3').waitFor();
     assert.deepEqual(redeemBodies[1], { cloneKey:'karina-PLUSUS02', credential:session, consent:true });
     await page.reload();
+    await confirmWarning();
     await page.locator('[data-redeem-category="plus-us"]').click();
     await page.locator('#code').fill('karina-OLDUSA01');
     await page.locator('#btnCheck').click();
@@ -379,6 +348,7 @@ const root = path.resolve(__dirname, '..');
     assert(!(await methods.isVisible()));
     for (const category of ['go-eg', 'go-cl', 'plus-ph']) {
       await page.reload();
+      await confirmWarning();
       await page.locator(`[data-redeem-category="${category}"]`).click();
       await page.locator('#code').fill(category === 'plus-ph' ? 'karina-OLDKEY01' : 'karina-GOKEY001');
       await page.locator('#btnCheck').click();
@@ -386,9 +356,9 @@ const root = path.resolve(__dirname, '..');
       assert(await page.locator('#credArea').isVisible());
       assert(!(await page.locator('#uidGuide').isVisible()));
     }
-    await page.goto(origin + '/#products');
-    await productToggle.click();
-    await page.locator('[data-home-product="pro-500-cl"]').click();
+    await page.reload();
+    await confirmWarning();
+    await page.locator('[data-redeem-category="pro"]').click();
     await page.locator('#redeemCategoryLabel').waitFor();
     assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT Pro · Philippines');
     assert(await page.locator('#code').isVisible());
