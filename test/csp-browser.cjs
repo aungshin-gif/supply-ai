@@ -71,7 +71,14 @@ const root = path.resolve(__dirname, '..');
       checker: ['#checker', '#viewChecker'],
       redeem: ['#redeem', '#viewWarn'],
     };
-    const navTab = name => page.locator(`.site-nav [data-nav="${name}"]:visible`);
+    const compactViews = {
+      guide: ['#viewGuide > .panel', '#viewGuide .ph', '#viewGuide .gd[data-g="chatgpt"]'],
+      billing: ['#viewBilling .billing-page-header', '#billingTitle', '#pairStatus'],
+      checker: ['#viewChecker .ck-panel', '#viewChecker .ph', '#viewChecker .ck-list'],
+      pricing: ['#viewPricing .pstage', '#viewPricing .ph', '#pricingPlans'],
+    };
+    const more = page.locator('#mobileNavMore > summary');
+    const menu = page.locator('.mobile-nav-menu');
     const warning = page.locator('#viewWarn');
     const confirmWarning = async () => {
       await warning.waitFor();
@@ -84,16 +91,27 @@ const root = path.resolve(__dirname, '..');
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 820 });
       await page.goto(origin + '/');
+      const nav = page.locator(width <= 600 ? '.bottom-nav' : '.nav .links');
+      const navTab = name => nav.locator(`[data-nav="${name}"]`);
       const home = navTab('home');
       const welcome = page.locator('#viewWelcome');
       assert(await welcome.isVisible());
       assert.equal(await welcome.locator('#products').count(), 0);
       assert.equal(await home.getAttribute('aria-current'), 'page');
       if (width <= 600) {
-        assert.deepEqual(await page.locator('header .mobile-shortcuts [data-nav]:visible').evaluateAll(links =>
-          links.map(link => link.dataset.nav)), ['guide', 'billing', 'checker', 'pricing']);
-        assert.deepEqual(await page.locator('.bottom-nav [data-nav]:visible').evaluateAll(links =>
-          links.map(link => link.dataset.nav)), ['home', 'faq', 'redeem']);
+        assert.equal(await page.locator('header .site-nav [data-nav]:visible').count(), 0);
+        assert.deepEqual(await nav.locator('[data-nav]:visible').evaluateAll(links =>
+          links.map(link => link.dataset.nav)), ['home', 'redeem']);
+        assert(await more.isVisible());
+        await more.press('Enter');
+        await menu.waitFor();
+        assert.deepEqual(await menu.locator('[data-nav]:visible').evaluateAll(links =>
+          links.map(link => link.dataset.nav)), ['guide', 'faq', 'billing', 'checker', 'pricing']);
+        await page.keyboard.press('Tab');
+        assert(await navTab('guide').evaluate(link => link === document.activeElement));
+        await page.keyboard.press('Escape');
+        await menu.waitFor({ state:'hidden' });
+        assert(await more.evaluate(summary => summary === document.activeElement));
       }
       await page.evaluate(() => window.scrollTo({ top:400, behavior:'instant' }));
       assert(await page.evaluate(() => scrollY > 0));
@@ -101,6 +119,7 @@ const root = path.resolve(__dirname, '..');
       await page.waitForFunction(() => scrollY === 0 && document.readyState === 'complete');
       for (const [name, [hash, view]] of Object.entries(tabs)) {
         const tab = navTab(name);
+        if (!(await tab.isVisible()) && width <= 600) await more.click();
         const icon = tab.locator('svg use');
         assert.equal(await icon.getAttribute('href'), `#nav-${name}-icon`);
         assert(await icon.evaluate(use => use.getBBox().width > 0));
@@ -108,6 +127,15 @@ const root = path.resolve(__dirname, '..');
         await page.waitForURL(origin + '/' + hash);
         await page.locator(view).waitFor();
         assert.equal(await tab.getAttribute('aria-current'), 'page');
+        assert(!(await menu.isVisible()));
+        if (width <= 600 && compactViews[name]) {
+          await page.waitForFunction(([surface, heading, card]) => {
+            const top = selector => document.querySelector(selector).getBoundingClientRect().top;
+            const headerBottom = document.querySelector('header.nav').getBoundingClientRect().bottom;
+            return scrollY === 0 && top(surface) - headerBottom <= 12 &&
+              top(heading) - headerBottom <= 46 && top(card) - headerBottom <= 250;
+          }, compactViews[name]);
+        }
         if (name === 'faq') await page.waitForFunction(() =>
           Math.abs(document.querySelector('#faq').getBoundingClientRect().top -
             document.querySelector('header.nav').getBoundingClientRect().bottom - 12) <= 2);
@@ -132,19 +160,21 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await home.locator('svg').evaluate(svg => getComputedStyle(svg).animationName), 'none');
       await page.emulateMedia({ reducedMotion:'no-preference' });
     }
-    console.log('PASS: Home without Products, mobile top and bottom links, all routes, and warning on each entry, reload, and back');
+    console.log('PASS: mobile More menu, compact page headings and cards, Home without Products, and warning on every Redeem entry');
     await page.goto(origin + '/#billing', { waitUntil: 'networkidle' });
     for (const locale of ['my', 'en', 'th', 'de', 'fr', 'ja', 'ko']) {
       await page.evaluate(value => { lang = value; applyLang(); }, locale);
       for (const width of [320, 390, 768, 1280, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         assert(await page.locator('#viewBilling').isVisible());
-        const links = page.locator('.site-nav [data-nav]:visible');
-        assert.equal(await links.count(), 7);
+        if (width <= 600) await more.click();
+        const links = page.locator('.site-nav [data-nav]:visible, #mobileNavMore > summary:visible');
+        assert.equal(await links.count(), width <= 600 ? 8 : 7);
         assert(await links.evaluateAll(nodes => nodes.every(node => {
           const b = node.getBoundingClientRect();
           return b.left >= 0 && b.right <= innerWidth + 1 && b.height >= 44 && node.textContent.trim().length > 0;
         })));
+        if (width <= 600) await page.keyboard.press('Escape');
         assert(await page.locator('#viewBilling').evaluate(el => [...el.querySelectorAll('input,button,dd,h2')].every(node => { const b = node.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; })));
       }
     }
