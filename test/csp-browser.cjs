@@ -321,6 +321,9 @@ const root = path.resolve(__dirname, '..');
     await page.evaluate(() => { lang = 'en'; applyLang(); });
     const cards = page.locator('#pricingPlans .pricing-plan');
     const prices = cards.locator('.pricing-plan-price');
+    assert.equal(await cards.locator('.pricing-voucher-art').count(), 7);
+    assert.deepEqual(await cards.locator('.pricing-voucher-label [data-i]').allTextContents(), Array(7).fill('Gift card'));
+    assert.deepEqual(await page.locator('#pricingCurrencies label > span').allTextContents(), ['$USD', '€EUR', '£GBP', 'KsMMK', '฿THB', '¥CNY']);
     assert.deepEqual(await cards.locator('h3').allTextContents(), [
       'ChatGPT Plus', 'ChatGPT Plus', 'ChatGPT Go', 'ChatGPT Go', 'ChatGPT Pro 100', 'ChatGPT Pro 200', 'ChatGPT Pro 500'
     ]);
@@ -340,8 +343,9 @@ const root = path.resolve(__dirname, '..');
       await page.evaluate(value => { lang = value; applyLang(); }, locale);
       for (const width of [320, 768]) {
         await page.setViewportSize({ width, height:900 });
+        assert.equal(await page.locator('#pricingPlans').evaluate(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length), width === 320 ? 2 : 3);
         assert(await page.locator('#viewPricing').evaluate(panel =>
-          [...panel.querySelectorAll('.pricing-plan, .pricing-plan-price, .pricing-currency-grid label')].every(el => {
+          [...panel.querySelectorAll('.pricing-plan, .pricing-plan-price, .pricing-voucher-label, .pricing-currency-grid label')].every(el => {
             const box = el.getBoundingClientRect();
             return box.left >= 0 && box.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1;
           })));

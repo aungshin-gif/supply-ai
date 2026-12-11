@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- After editing the script, run: node scripts/check-csp.cjs --update -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bt4fIX2wI1pt0uWiByACw0TvAO9clf+CZGfK0Fm1Wek='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AGJjsf3laoj8CVI4JlHqtE0kWXd5Zql93I/F7Tr/DHY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://redeem.gamepayhub.shop https://relay.gamepayactivate.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logos/gamepayhub.svg">
 <title>Gamepay Hub Redemption</title>
@@ -323,20 +323,37 @@
   .pricing-currency-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; padding:5px; border:1px solid #d1e2f6; border-radius:13px; background:#e7f0fc; }
   .pricing-currency-grid label { min-width:0; margin:0; cursor:pointer; }
   .pricing-currency-grid input { position:absolute; width:1px; height:1px; padding:0; margin:0; opacity:0; }
-  .pricing-currency-grid span { min-height:44px; display:grid; place-items:center; border:1px solid transparent; border-radius:9px; color:#29496f; font-size:13px; font-weight:750; }
+  .pricing-currency-grid span { min-height:44px; display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid transparent; border-radius:9px; color:#29496f; font-size:13px; font-weight:750; }
+  .pricing-currency-grid i { font-style:normal; }
   .pricing-currency-grid label:hover span { background:#f4f8ff; }
   .pricing-currency-grid input:checked + span { background:#fff; border-color:#a2c5f7; color:#184b91; box-shadow:0 1px 3px #193d711a; }
   .pricing-currency-grid input:focus-visible + span { outline:2px solid #245ca5; outline-offset:2px; }
   .pricing-rate { margin:7px 0 16px; color:#526987; font-size:12px; line-height:1.5; }
   .pricing-rate[hidden] + .pricing-plans { margin-top:14px; }
-  .pricing-plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-  .pricing-plan { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 9px; padding:12px; border:1px solid #d0e1f6; border-radius:13px; background:#fcfdff; }
-  .pricing-plan h3 { margin:0 0 3px; color:#183458; font-size:15px; line-height:1.4; }
-  .pricing-plan-meta { display:flex; flex-wrap:wrap; gap:2px 7px; margin:0; color:#526987; font-size:12px; line-height:1.45; }
+  .pricing-plans { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .pricing-plan {
+    --voucher-tint:#e5f5ed; --voucher-edge:#bdddcf; --voucher-accent:#245c4a;
+    --holiday-light:#93d6b4; --holiday-front:#268c66; --holiday-side:#155740;
+    position:relative; isolation:isolate; display:grid; grid-template-rows:auto 1fr auto; align-content:start;
+    min-width:0; padding:9px 10px; border:1px solid var(--voucher-edge); border-radius:13px;
+    background:linear-gradient(145deg,#fff 5%,var(--voucher-tint));
+    box-shadow:0 2px 0 var(--voucher-edge), 0 4px 10px #173a5c14, inset 1px 1px 2px #fff;
+  }
+  .pricing-plan[data-family=go] { --voucher-tint:#e6f1ff; --voucher-edge:#bbd3ed; --voucher-accent:#244f84; --holiday-light:#a7ceff; --holiday-front:#4a7bc1; --holiday-side:#274d86; }
+  .pricing-plan[data-family=pro] { --voucher-tint:#f0ebff; --voucher-edge:#d3c8ee; --voucher-accent:#4d407c; --holiday-light:#ccb6f9; --holiday-front:#7953b4; --holiday-side:#4a3276; }
+  .pricing-voucher-top { display:flex; justify-content:space-between; align-items:center; gap:5px; min-width:0; height:31px; margin-bottom:4px; }
+  .pricing-voucher-label { display:inline-flex; align-items:center; gap:4px; min-width:0; padding:3px 6px; border:1px solid var(--voucher-edge); border-radius:7px; background:#ffffffde; color:var(--voucher-accent); font-size:10px; font-weight:750; line-height:1.25; }
+  .pricing-voucher-label img { width:13px; height:13px; flex:none; }
+  .pricing-voucher-label span { min-width:0; overflow-wrap:anywhere; }
+  .pricing-voucher-art { width:37px; height:37px; flex:none; overflow:visible; filter:drop-shadow(0 2px 2px #1b365424); }
+  .pricing-plan h3 { margin:0 0 3px; color:#183458; font-size:clamp(12px,2.25vw,15px); line-height:1.32; overflow-wrap:anywhere; }
+  .pricing-plan-meta { display:flex; flex-wrap:wrap; gap:1px 7px; margin:0; color:#526987; font-size:11px; line-height:1.4; }
   .pricing-plan-meta [data-duration-months] { white-space:nowrap; }
   .pricing-plan-flag { margin-inline-end:3px; }
-  .pricing-plan-price { color:#174b8b; font-size:clamp(15px,2.4vw,19px); line-height:1.2; font-variant-numeric:tabular-nums; text-align:end; white-space:nowrap; }
-  @media (max-width:650px) { .pricing-plans { grid-template-columns:minmax(0,1fr); } }
+  .pricing-voucher-price { margin-top:7px; padding-top:5px; border-top:1px dashed var(--voucher-edge); }
+  .pricing-plan-price { display:inline-block; color:var(--voucher-accent); font-size:clamp(13px,2.4vw,19px); line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  @media (max-width:650px) { .pricing-plans { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:355px) { .pricing-plan { padding-inline:8px; } .pricing-voucher-label { padding-inline:4px; } .pricing-voucher-art { width:31px; height:31px; } }
   @media (max-width:430px) { .pricing-currency-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
   #viewPricing .pri-note{margin:16px 0;text-align:center;color:#667286;font-size:10px;line-height:1.9}
@@ -2884,42 +2901,49 @@ for (const [locale, strings] of Object.entries(PAIR_TEXT)) Object.assign(T[local
 /* Gift-card labels in all seven supported languages. */
 const GIFT_TEXT = {
   "en": {
+    "giftCardLabel": "Gift card",
     "giftHaveKey": "Already have a key?",
     "giftDurationLabel": "Duration",
     "giftMonth": "{n} Month",
     "giftMonths": "{n} Months"
   },
   "my": {
+    "giftCardLabel": "လက်ဆောင်ကတ်",
     "giftHaveKey": "Key ဝယ်ထားပြီးပြီလား။",
     "giftDurationLabel": "သက်တမ်း",
     "giftMonth": "{n} လ",
     "giftMonths": "{n} လ"
   },
   "th": {
+    "giftCardLabel": "บัตรของขวัญ",
     "giftHaveKey": "มีคีย์แล้วใช่ไหม?",
     "giftDurationLabel": "ระยะเวลา",
     "giftMonth": "{n} เดือน",
     "giftMonths": "{n} เดือน"
   },
   "de": {
+    "giftCardLabel": "Geschenkkarte",
     "giftHaveKey": "Du hast schon einen Key?",
     "giftDurationLabel": "Laufzeit",
     "giftMonth": "{n} Monat",
     "giftMonths": "{n} Monate"
   },
   "fr": {
+    "giftCardLabel": "Carte cadeau",
     "giftHaveKey": "Vous avez déjà une clé ?",
     "giftDurationLabel": "Durée",
     "giftMonth": "{n} mois",
     "giftMonths": "{n} mois"
   },
   "ja": {
+    "giftCardLabel": "ギフトカード",
     "giftHaveKey": "キーをお持ちですか？",
     "giftDurationLabel": "期間",
     "giftMonth": "{n}か月",
     "giftMonths": "{n}か月"
   },
   "ko": {
+    "giftCardLabel": "기프트 카드",
     "giftHaveKey": "이미 키가 있나요?",
     "giftDurationLabel": "기간",
     "giftMonth": "{n}개월",
@@ -3155,17 +3179,41 @@ function renderPricingCurrency() {
 
 (function initPricing() {
   const currencies = $('pricingCurrencies');
+  const currencySymbols = { USD:'$', EUR:'€', GBP:'£', MMK:'Ks', THB:'฿', CNY:'¥' };
   currencies.innerHTML = Object.keys(PRICING_RATES).map(code =>
-    `<label><input type="radio" name="pricingCurrency" value="${code}"${code === pricingCurrency ? ' checked' : ''}><span>${code}</span></label>`
+    `<label><input type="radio" name="pricingCurrency" value="${code}"${code === pricingCurrency ? ' checked' : ''}><span><i aria-hidden="true">${currencySymbols[code]}</i>${code}</span></label>`
   ).join('');
   const flags = { redeemPhilippines:'🇵🇭', redeemUSA:'🇺🇸', redeemEgypt:'🇪🇬', redeemChile:'🇨🇱' };
+  const giftArtwork = id => '<svg class="pricing-voucher-art" viewBox="0 0 180 180" fill="none" aria-hidden="true"><defs>' +
+    '<linearGradient id="gift-front-' + id + '" x1="38" y1="75" x2="98" y2="151" gradientUnits="userSpaceOnUse"><stop stop-color="var(--holiday-light)"/><stop offset="1" stop-color="var(--holiday-front)"/></linearGradient>' +
+    '<linearGradient id="gift-side-' + id + '" x1="94" y1="90" x2="150" y2="141" gradientUnits="userSpaceOnUse"><stop stop-color="var(--holiday-front)"/><stop offset="1" stop-color="var(--holiday-side)"/></linearGradient>' +
+    '<linearGradient id="gift-lid-' + id + '" x1="36" y1="48" x2="150" y2="86" gradientUnits="userSpaceOnUse"><stop stop-color="#f4b5ac"/><stop offset=".55" stop-color="#d55e69"/><stop offset="1" stop-color="#a82f48"/></linearGradient>' +
+    '<linearGradient id="gift-gold-' + id + '" x1="58" y1="10" x2="120" y2="150" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8d4"/><stop offset=".35" stop-color="#f9d889"/><stop offset=".6" stop-color="#ffedaf"/><stop offset="1" stop-color="#c18c3c"/></linearGradient>' +
+    '<linearGradient id="gift-bow-' + id + '" x1="62" y1="9" x2="121" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c5"/><stop offset=".5" stop-color="#e3b365"/><stop offset="1" stop-color="#fff3bd"/></linearGradient></defs>' +
+    '<ellipse cx="94" cy="163" rx="43" ry="6" fill="var(--holiday-side)" opacity=".16"/>' +
+    '<g><path d="m42 78 53 26 51-27v53l-51 26-53-26Z" fill="url(#gift-front-' + id + ')"/><path d="m95 104 51-27v53l-51 26Z" fill="url(#gift-side-' + id + ')"/>' +
+    '<g stroke="#fff7e3" stroke-width="1" stroke-linecap="round" opacity=".66"><path d="M54 98v12m-5-8 10 4m-10-2 10-4M79 123v12m-5-8 10 4m-10-2 10-4M129 104v12m-4-7 8 2m-8 2 8-6"/></g>' +
+    '<g fill="#fff6dd" opacity=".6"><circle cx="49" cy="120" r="1.2"/><circle cx="87" cy="113" r="1.2"/><circle cx="112" cy="130" r="1.2"/><circle cx="139" cy="96" r="1.2"/></g>' +
+    '<path d="m63 88 13 6v53l-13-6Z" fill="url(#gift-gold-' + id + ')"/><path d="m116 93 13-7v53l-13 7Z" fill="url(#gift-gold-' + id + ')"/>' +
+    '<path d="m34 66 58-30 61 29-58 31Z" fill="url(#gift-lid-' + id + ')" stroke="#ffe2d7" stroke-width=".8"/><path d="m34 66 61 30v13L34 79Z" fill="#b83f54"/><path d="m95 96 58-31v13l-58 31Z" fill="#8a2e47"/>' +
+    '<path d="m60 52 14-7 63 29-14 7Z" fill="url(#gift-gold-' + id + ')"/><path d="m116 47 14 6-61 32-14-7Z" fill="#ffecb0"/><path d="m55 78 14 7v13l-14-7Zm68 3 14-7v13l-14 7Z" fill="#d3a251"/>' +
+    '<path d="M93 43C58 45 49 13 65 12c18-1 28 31 28 31Z" fill="url(#gift-bow-' + id + ')" stroke="#fff1bf" stroke-width="1.2"/><path d="M94 43c-2-27 25-42 35-24 10 18-24 26-35 24Z" fill="url(#gift-bow-' + id + ')" stroke="#fff0bd" stroke-width="1.2"/>' +
+    '<path d="M92 41C77 31 62 22 64 17m31 24c7-16 19-26 26-20" stroke="#b77d35" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/><path d="m84 37 10-5 9 10-10 6Z" fill="#ffdf90"/>' +
+    '<path d="m85 46-4 15 9-4 4-12m4 0 12 12-2-9-7-5" fill="url(#gift-gold-' + id + ')"/>' +
+    '<g transform="translate(126 75)"><path d="M0 0c-7-14-13-7-18-10 1 5-5 8 0 12-1 4 7 1 9 5 1-4 6-2 9-7Z" fill="#2b7958"/><path d="M1 1c3-16 11-14 14-19 2 6 9 5 8 11 5 3-3 6-2 11-4-2-9 4-13 1Z" fill="#3c9267"/><path d="m-13-6 14 7m15-13L1 1" stroke="#91be8a" stroke-width=".8"/><circle cx="0" cy="2" r="4" fill="#a42b42"/><circle cx="6" cy="0" r="3.5" fill="#d34d58"/><circle cx="4" cy="6" r="3" fill="#be364b"/><circle cx="5" cy="-1" r="1" fill="#ffd0bf"/></g>' +
+    '<path d="m42 84 49 24m8 0 45-24" stroke="#fff5ce" stroke-opacity=".4" stroke-width="1"/></g>' +
+    '<g stroke="#d4ac60" stroke-width="1.2" stroke-linecap="round"><path d="M151 27v14m-7-7h14m-12-5 10 10m-10 0 10-10"/></g><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M25 112v12m-6-6h12m-10-4 8 8m-8 0 8-8"/></g></svg>';
   const plans = [...REDEEM_CATEGORIES.values()].flatMap(plan => plan.priceUsd ? [plan] :
     HOME_PRO_PRODUCTS.map(variant => ({ ...plan, ...variant, title:'ChatGPT ' + variant.title })));
-  $('pricingPlans').innerHTML = plans.map(plan => `
-    <article class="pricing-plan">
+  $('pricingPlans').innerHTML = plans.map((plan, index) => `
+    <article class="pricing-plan" data-family="${plan.match.split('-')[0]}">
+      <div class="pricing-voucher-top">
+        <span class="pricing-voucher-label"><img src="logos/chatgpt.png" alt=""><span data-i="giftCardLabel"></span></span>
+        ${giftArtwork('pricing-' + index)}
+      </div>
       <div><h3>${plan.title.replace('Chat GPT', 'ChatGPT').replace(' GO', ' Go')}</h3>
         <p class="pricing-plan-meta"><span><span class="pricing-plan-flag" aria-hidden="true">${flags[plan.country]}</span><span data-i="${plan.country}"></span></span><span data-duration-months="1"></span></p></div>
-      <strong class="pricing-plan-price" data-price-usd="${plan.priceUsd}"></strong>
+      <div class="pricing-voucher-price"><strong class="pricing-plan-price" data-price-usd="${plan.priceUsd}"></strong></div>
     </article>`).join('');
   currencies.addEventListener('change', event => {
     const currency = event.target.value;
