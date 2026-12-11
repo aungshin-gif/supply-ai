@@ -77,14 +77,33 @@ const root = path.resolve(__dirname, '..');
       const nav = page.locator(navigation);
       const home = nav.locator('[data-nav="home"]');
       const welcome = page.locator('#viewWelcome');
+      const more = nav.locator('summary');
+      const menu = nav.locator('.mobile-nav-menu');
       assert(await welcome.isVisible());
       assert.equal(await home.getAttribute('aria-current'), 'page');
+      if (width <= 600) {
+        assert.deepEqual(await nav.locator('[data-nav]:visible').evaluateAll(links =>
+          links.map(link => link.dataset.nav)), ['home', 'pricing', 'redeem']);
+        assert(await more.isVisible());
+        assert(!(await menu.isVisible()));
+        await more.press('Enter');
+        assert(await menu.isVisible());
+        await page.keyboard.press('Tab');
+        assert(await menu.locator('[data-nav="guide"]').evaluate(link => link === document.activeElement));
+        await page.keyboard.press('Escape');
+        assert(!(await menu.isVisible()));
+        assert(await more.evaluate(summary => summary === document.activeElement));
+        await more.click();
+        await page.locator('.nav .brand').click();
+        assert(!(await menu.isVisible()));
+      }
       await page.evaluate(() => window.scrollTo({ top:400, behavior:'instant' }));
       assert(await page.evaluate(() => scrollY > 0));
       await page.reload();
       await page.waitForFunction(() => scrollY === 0 && document.readyState === 'complete');
       for (const [name, [hash, view]] of Object.entries(tabs)) {
         const tab = nav.locator(`[data-nav="${name}"]`);
+        if (width <= 600 && !(await tab.isVisible())) await more.click();
         const icon = tab.locator('svg use');
         assert.equal(await icon.getAttribute('href'), `#nav-${name}-icon`);
         assert(await icon.evaluate(use => use.getBBox().width > 0));
@@ -92,6 +111,7 @@ const root = path.resolve(__dirname, '..');
         await page.waitForURL(origin + '/' + hash);
         await page.locator(view).waitFor();
         assert.equal(await tab.getAttribute('aria-current'), 'page');
+        if (width <= 600) assert(!(await menu.isVisible()));
         if (name === 'faq') await page.waitForFunction(() =>
           Math.abs(document.querySelector('#faq').getBoundingClientRect().top -
             document.querySelector('header.nav').getBoundingClientRect().bottom - 12) <= 2);
@@ -104,7 +124,7 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await home.locator('svg').evaluate(svg => getComputedStyle(svg).animationName), 'none');
       await page.emulateMedia({ reducedMotion:'no-preference' });
     }
-    console.log('PASS: Home on entry and reload, all seven navigation tabs, and reduced motion on mobile and desktop');
+    console.log('PASS: Home on entry and reload, all seven routes, mobile More and keyboard dismissal, and reduced motion');
     await page.goto(origin + '/#billing', { waitUntil: 'networkidle' });
     for (const locale of ['my', 'en', 'th', 'de', 'fr', 'ja', 'ko']) {
       await page.evaluate(value => { lang = value; applyLang(); }, locale);
@@ -113,7 +133,12 @@ const root = path.resolve(__dirname, '..');
         assert(await page.locator('#viewBilling').isVisible());
         const navigation = width <= 600 ? '.bottom-nav' : '.nav .links';
         assert(await page.locator(navigation).isVisible());
-        assert(await page.locator(navigation).evaluate(el => [...el.querySelectorAll('a')].every(node => { const b = node.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; })));
+        if (width <= 600) await page.locator(navigation).locator('summary').click();
+        assert(await page.locator(navigation).evaluate(el => [...el.querySelectorAll('a, summary')].every(node => {
+          const b = node.getBoundingClientRect();
+          return b.left >= 0 && b.right <= innerWidth + 1 && b.height >= 44 && node.textContent.trim().length > 0;
+        })));
+        if (width <= 600) await page.keyboard.press('Escape');
         assert(await page.locator('#viewBilling').evaluate(el => [...el.querySelectorAll('input,button,dd,h2')].every(node => { const b = node.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; })));
       }
     }
@@ -192,9 +217,26 @@ const root = path.resolve(__dirname, '..');
     await page.keyboard.press('Enter');
     await productCards.waitFor();
     await page.locator('[data-home-redeem-category="go-cl"]').click();
+    await page.locator('#warningTitle').waitFor();
+    assert(await page.locator('#viewWarn .wn').evaluate(warning => {
+      const headerBottom = document.querySelector('header.nav').getBoundingClientRect().bottom;
+      const heading = warning.querySelector('h2').getBoundingClientRect();
+      const text = warning.querySelector('.wn-sub').getBoundingClientRect();
+      return warning.getBoundingClientRect().top - headerBottom <= 12 &&
+        heading.top - headerBottom <= 60 && text.top - heading.bottom <= 10;
+    }));
     await page.locator('#wnChk').check();
     await page.locator('#wnGo').click();
     await page.locator('#redeemCategoryLabel').waitFor();
+    await page.waitForFunction(() => {
+      const headerBottom = document.querySelector('header.nav').getBoundingClientRect().bottom;
+      const tabs = document.querySelector('#viewRedeem .logorow').getBoundingClientRect();
+      const form = document.querySelector('#redeem').getBoundingClientRect();
+      const features = document.querySelector('#viewRedeem .feats').getBoundingClientRect();
+      const order = document.querySelector('#oldTok').getBoundingClientRect();
+      return tabs.top - headerBottom <= 12 && form.top - tabs.bottom <= 12 && features.top > order.bottom;
+    });
+    console.log('PASS: mobile warning and redemption form sit near the header');
     assert.equal(await page.locator('#redeemCategoryLabel').textContent(), 'Chat GPT GO · Chile');
     const readRedeemColors = () => page.locator('#redeem').evaluate(form => [
       getComputedStyle(form).backgroundColor,
